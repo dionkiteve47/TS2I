@@ -1,0 +1,31 @@
+# Dependencies & builds
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+backend/src/generated/
+
+# Runtime data
+backend/uploads/
+.run/
+.run-*.log
+.install-*.log
+
+# Visual-QA output (screenshots are throwaway; tools/visual-qa is tracked)
+.shots/
+
+# Secrets — never commit; templates are the *.example files
+.env
+.env.*
+!.env.example
+!.env.prod.example
+
+# Machine-local
+docker-compose.override.yml
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log

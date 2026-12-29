@@ -1,0 +1,27 @@
+<a class="pc" [routerLink]="link()">
+  <div class="pc__media">
+    @if (project().coverImage) {
+      <img
+        [src]="project().coverImage | mediaUrl"
+        [attr.srcset]="project().coverImage | srcset"
+        [attr.sizes]="sizes()"
+        alt=""
+        loading="lazy"
+      />
+    }
+  </div>
+  <div class="pc__strip">
+    <span class="pc__cat">{{ category() | localize }}</span>
+    @if (project().year) {
+      <span class="pc__year">{{ project().year }}</span>
+    }
+  </div>
+  <div class="pc__body">
+    <h3 class="pc__title">{{ project().title | localize }}</h3>
+    @if (large() && project().summary) {
+      <p class="pc__summary">{{ project().summary | localize }}</p>
+    }
+    <span class="pc__sector">{{ project().sector | localize }}</span>
+    <ui-icon class="pc__go" name="arrow-up-right" [size]="22" />
+  </div>
+</a>

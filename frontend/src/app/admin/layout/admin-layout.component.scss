@@ -1,0 +1,205 @@
+.admin {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin__sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 240px;
+  background: var(--c-navy-900);
+  color: #fff;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  // Parked just off the inline-start edge until opened. `dir` lives on <html>,
+  // outside this component's scoped styles, so the RTL variant has to be reached
+  // with :host-context — a plain `[dir='rtl'] &` never matches and used to leave
+  // the Arabic drawer sitting open across the content.
+  transform: translateX(-100%);
+  transition: transform var(--dur) var(--ease);
+  z-index: 50;
+}
+:host-context([dir='rtl']) .admin__sidebar {
+  transform: translateX(100%);
+}
+// After both direction rules, so opening always wins over the parked position.
+.admin__sidebar.is-open,
+:host-context([dir='rtl']) .admin__sidebar.is-open {
+  transform: translateX(0);
+}
+
+.admin__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+.admin__mark {
+  width: 46px;
+  flex: none;
+}
+
+.admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.admin__link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+  font-size: 0.92rem;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.admin__link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.admin__link.is-active {
+  background: var(--c-crimson);
+  color: #fff;
+}
+
+.admin__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin__topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: #fff;
+  border-block-end: 1px solid var(--adm-border);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+}
+.admin__spacer {
+  flex: 1;
+}
+.admin__user {
+  font-size: 0.85rem;
+  color: var(--adm-muted);
+  font-weight: 600;
+}
+
+/* Interface-language switcher — segmented control, same shape as the public one. */
+.admin__langs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--adm-bg, #f1f3f7);
+  border: 1px solid var(--adm-border);
+  border-radius: 999px;
+}
+.admin__lang {
+  min-width: 34px;
+  padding: 0.28rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--adm-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.admin__lang:hover {
+  color: var(--c-navy);
+}
+.admin__lang.is-active {
+  background: var(--c-navy);
+  color: #fff;
+}
+@media (pointer: coarse) {
+  .admin__lang {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .admin__brand {
+    min-height: 44px;
+  }
+}
+
+.admin__side-foot {
+  display: none;
+  margin-top: auto;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.admin__side-user {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  overflow-wrap: anywhere;
+}
+.admin__side-out {
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+// Tap outside the open drawer to close it.
+.admin__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(10, 14, 48, 0.45);
+}
+
+.admin__content {
+  padding: 1.5rem;
+  max-width: 1100px;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+@media (max-width: 600px) {
+  .admin__content {
+    padding: 1rem 0.75rem;
+  }
+  // Five controls never fit on one phone-width row (they used to wrap onto two
+  // rows): keep menu, languages and "view site"; the account moves to the drawer.
+  .admin__topbar {
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .admin__user,
+  .admin__out {
+    display: none;
+  }
+  .admin__side-foot {
+    display: grid;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin__sidebar,
+  :host-context([dir='rtl']) .admin__sidebar {
+    transform: translateX(0);
+  }
+  .admin__main {
+    margin-inline-start: 240px;
+  }
+  .admin__burger {
+    display: none;
+  }
+  .admin__scrim {
+    display: none;
+  }
+}

@@ -1,0 +1,63 @@
+<header class="as__head">
+  <div>
+    <h1>{{ t.settings.title | localize }}</h1>
+    <p class="as__sub">{{ t.settings.subtitle | localize }}</p>
+  </div>
+  @if (!loading() && keys().length) {
+    <button class="adm-btn adm-btn--ghost adm-btn--sm" (click)="toggleAll()">
+      {{ (allOpen() ? t.settings.collapseAll : t.settings.expandAll) | localize }}
+    </button>
+  }
+</header>
+
+@if (loading()) {
+  <p class="as__loading">{{ t.common.loading | localize }}</p>
+} @else {
+  <div class="as__list">
+    @for (key of keys(); track key) {
+      <section class="adm-card as__block" [class.is-open]="isOpen(key)">
+        <div class="as__block-head">
+          <!-- Only the title area toggles, so clicking Save never collapses the
+               group you just edited. -->
+          <button
+            type="button"
+            class="as__toggle"
+            [attr.aria-expanded]="isOpen(key)"
+            [attr.aria-controls]="'setting-' + key"
+            [attr.aria-label]="(isOpen(key) ? t.settings.collapseSection : t.settings.expandSection) | localize"
+            (click)="toggle(key)"
+          >
+            <span class="as__chevron" [class.is-open]="isOpen(key)" aria-hidden="true">›</span>
+            <span class="as__toggle-text">
+              <h2>{{ title(key) | localize }}</h2>
+              @if (description(key); as desc) {
+                <span class="as__desc">{{ desc | localize }}</span>
+              }
+            </span>
+          </button>
+
+          @if (isOpen(key)) {
+            <button class="adm-btn adm-btn--sm" (click)="save(key)" [disabled]="busy() === key">
+              {{ (busy() === key ? t.common.saving : t.common.save) | localize }}
+            </button>
+          }
+        </div>
+
+        @if (isOpen(key)) {
+          <div class="as__block-body" [id]="'setting-' + key">
+            @if (key === 'localization') {
+              <!-- On/off per language + the default: rules the generic editor can't enforce. -->
+              <app-localization-editor [value]="values()[key]" (valueChange)="onChange(key, $event)" />
+            } @else {
+              <app-field-editor [path]="key" [value]="values()[key]" (valueChange)="onChange(key, $event)" />
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+}
+
+@if (toast(); as notice) {
+  <div class="adm-toast" [class.adm-toast--error]="notice.error">{{ notice.msg }}</div>
+}

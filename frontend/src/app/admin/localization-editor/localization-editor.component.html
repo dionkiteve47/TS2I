@@ -1,0 +1,42 @@
+<div class="loc">
+  <p class="loc__hint">{{ t.settings.languagesHint | localize }}</p>
+
+  <ul class="loc__list">
+    @for (l of locales; track l) {
+      <li class="loc__row" [class.is-off]="!isOn(l)" [class.is-default]="isDefault(l)">
+        <span class="loc__text">
+          <span class="loc__name" [id]="'loc-name-' + l" [attr.lang]="l">{{ names[l] }}</span>
+          <span class="loc__status" [id]="'loc-status-' + l">{{ status(l) | localize }}</span>
+        </span>
+
+        <label class="loc__default" [class.is-disabled]="!isOn(l)">
+          <input
+            type="radio"
+            name="defaultLanguage"
+            [value]="l"
+            [checked]="isDefault(l)"
+            [disabled]="!isOn(l)"
+            [attr.aria-describedby]="'loc-name-' + l"
+            (change)="setDefault(l)"
+          />
+          <span>{{ t.settings.defaultLanguage | localize }}</span>
+        </label>
+
+        <!-- aria-disabled, not disabled: the locked default switch stays
+             focusable, so a screen reader still hears why it can't change. -->
+        <button
+          type="button"
+          role="switch"
+          class="loc__switch"
+          [attr.aria-checked]="isOn(l)"
+          [attr.aria-disabled]="isDefault(l)"
+          [attr.aria-labelledby]="'loc-name-' + l"
+          [attr.aria-describedby]="'loc-status-' + l"
+          (click)="toggle(l)"
+        >
+          <span class="loc__track" aria-hidden="true"><span class="loc__knob"></span></span>
+        </button>
+      </li>
+    }
+  </ul>
+</div>

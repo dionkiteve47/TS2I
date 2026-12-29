@@ -1,0 +1,68 @@
+# ════════════════════════════════════════════════════════════════════════════
+# Build gate — runs once the repository has a GitHub remote (roadmap R10).
+# Ported from BIS's verified workflow; Node pinned to the Dockerfiles' version.
+# ════════════════════════════════════════════════════════════════════════════
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    name: backend (lint · build · test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22' # backend/Dockerfile: node:22-alpine
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install
+        run: npm ci
+      # The generated client is gitignored; generate is schema-only, but prisma.config.ts
+      # resolves env('DATABASE_URL') on load, so a dummy DSN is required.
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+        run: npm run prisma:generate
+      # Bare eslint, not `npm run lint` (that one --fixes and always passes).
+      - name: Lint
+        run: npx eslint "{src,test}/**/*.ts" --max-warnings=0
+      - name: Build
+        run: npm run build
+      - name: Test
+        run: npx jest --ci
+
+  frontend:
+    name: frontend (SSR build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22' # frontend/Dockerfile: node:22-alpine
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      # The production SSR build: browser + server bundles, AOT templates, budgets.
+      - name: Build (SSR)
+        run: npm run build

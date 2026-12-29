@@ -1,0 +1,55 @@
+# TS2I — production reverse proxy.
+#
+# Caddy obtains and renews Let's Encrypt certificates automatically for both
+# names (HTTP-01 over :80), then serves the Angular SSR container. The SSR server
+# itself proxies /api and /uploads to the NestJS backend, so everything the
+# browser touches is same-origin.
+
+# www -> apex, so the site has a single canonical URL (good for SEO + cookies).
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Long-lived caching for fingerprinted build assets; HTML stays uncached so
+	# content edits from the admin CMS appear immediately.
+	@immutable path *.js *.css *.woff2 *.woff *.svg *.webp *.avif *.png *.jpg *.jpeg *.ico
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=()"
+		-Server
+		-X-Powered-By
+	}
+
+	# Content-Security-Policy applies to the HTML app only. The NestJS backend
+	# already sends its own, stricter, Helmet CSP on /api/* and /uploads/* (no
+	# 'unsafe-inline', script-src-attr 'none') -- and Caddy's `header` REPLACES a
+	# header rather than appending, so setting this site-wide would overwrite
+	# Helmet and relax the policy on exactly the paths that serve uploaded files.
+	@html not path /api/* /uploads/*
+	header @html Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src https://www.google.com https://www.youtube.com https://player.vimeo.com; upgrade-insecure-requests"
+
+	# Uploaded media can be large; allow generous bodies for admin image uploads.
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy frontend:4500 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 10MB
+			roll_keep 5
+		}
+	}
+}

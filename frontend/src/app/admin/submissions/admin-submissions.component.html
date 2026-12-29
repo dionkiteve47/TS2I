@@ -1,0 +1,65 @@
+<header class="sb__head">
+  <div>
+    <h1>{{ t.submissions.title | localize }}</h1>
+    <p class="sb__sub">
+      {{ t.submissions.subtitle | localize }}
+      @if (unread()) { <strong>{{ unread() }} {{ t.submissions.new | localize }}</strong> }
+    </p>
+  </div>
+  <div class="sb__filters">
+    @for (f of filters; track f.value) {
+      <button
+        class="adm-btn adm-btn--ghost adm-btn--sm"
+        [class.is-active]="filter() === f.value"
+        (click)="filter.set(f.value)"
+      >{{ f.label | localize }}</button>
+    }
+  </div>
+</header>
+
+@if (loading()) {
+  <p class="sb__loading">{{ t.common.loading | localize }}</p>
+} @else if (!list().length) {
+  <div class="adm-card sb__empty"><p>{{ t.submissions.empty | localize }}</p></div>
+} @else {
+  <div class="sb__list">
+    @for (s of list(); track s.id) {
+      <article class="adm-card sb__item">
+        <button class="sb__row" (click)="toggle(s)">
+          <span class="adm-badge" [class.adm-badge--new]="s.status === 'NEW'">
+            {{ kindLabel(s.kind) | localize }}
+          </span>
+          <span class="sb__who">{{ s.data['parentName'] || s.data['name'] || s.data['email'] }}</span>
+          <span class="sb__date">{{ s.createdAt | date: 'medium' }}</span>
+          <span class="adm-badge adm-badge--muted">{{ statusLabel(s.status) | localize }}</span>
+        </button>
+
+        @if (expanded() === s.id) {
+          <div class="sb__detail">
+            <dl class="sb__fields">
+              @for (f of fields(s); track f.key) {
+                <div class="sb__field">
+                  <dt>{{ f.label | localize }}</dt>
+                  <dd>{{ f.value }}</dd>
+                </div>
+              }
+            </dl>
+            <div class="sb__actions">
+              <span class="sb__lang">{{ t.submissions.language | localize }}: {{ s.locale }}</span>
+              <button class="adm-btn adm-btn--ghost adm-btn--sm" (click)="setStatus(s, 'ARCHIVED')">
+                {{ t.submissions.archive | localize }}
+              </button>
+              <button class="adm-btn adm-btn--danger adm-btn--sm" (click)="remove(s)">
+                {{ t.common.delete | localize }}
+              </button>
+            </div>
+          </div>
+        }
+      </article>
+    }
+  </div>
+}
+
+@if (toast(); as msg) {
+  <div class="adm-toast">{{ msg }}</div>
+}

@@ -1,0 +1,54 @@
+<section class="sec sec--white">
+  <div class="container--wide">
+    <header class="sec-head">
+      <h2>{{ content().title | localize }}</h2>
+      @if (content().intro | localize) {
+        <p>{{ content().intro | localize }}</p>
+      }
+    </header>
+    <ul class="gal">
+      @for (item of items(); track $index; let i = $index) {
+        <li class="gal__item">
+          <button type="button" class="gal__btn" (click)="open(i)" [attr.aria-label]="(t.open | localize) + ' — ' + (item.caption | localize)">
+            <img
+              [src]="item.image | mediaUrl"
+              [attr.srcset]="item.image | srcset"
+              [attr.sizes]="i === 0 ? '(min-width: 1024px) 66vw, 50vw' : '(min-width: 1024px) 33vw, 50vw'"
+              alt=""
+              loading="lazy"
+            />
+          </button>
+          @if (item.caption | localize) {
+            <span class="gal__cap">{{ item.caption | localize }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <dialog
+    #dialog
+    class="lb"
+    (click)="onDialogClick($event)"
+    (keydown)="onKey($event)"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    @if (shown(); as s) {
+      <figure class="lb__fig">
+        <img [src]="s.image | mediaUrl" [attr.srcset]="s.image | srcset" sizes="94vw" [alt]="s.caption | localize" />
+        <figcaption>
+          @if (items().length > 1) {
+            <span class="lb__count" dir="ltr">{{ current() + 1 }} / {{ items().length }}</span>
+          }
+          {{ s.caption | localize }}
+        </figcaption>
+      </figure>
+    }
+    <button type="button" class="lb__ctl lb__close" (click)="close()" [attr.aria-label]="t.close | localize"><ui-icon name="close" [size]="22" /></button>
+    @if (items().length > 1) {
+      <button type="button" class="lb__ctl lb__prev" (click)="step(-1)" [attr.aria-label]="t.prev | localize"><ui-icon name="arrow-left" [size]="22" /></button>
+      <button type="button" class="lb__ctl lb__next" (click)="step(1)" [attr.aria-label]="t.next | localize"><ui-icon name="arrow-right" [size]="22" /></button>
+    }
+  </dialog>
+</section>

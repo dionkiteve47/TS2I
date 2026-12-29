@@ -1,0 +1,117 @@
+@use 'mixins' as *;
+
+.split__inner {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+
+  @include down($bp-md) {
+    gap: var(--sp-5);
+  }
+
+  @include up($bp-lg) {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+
+    &--flip .split__frame {
+      order: -1;
+    }
+  }
+}
+
+.split__title {
+  @include display(var(--wdth-display), 760);
+  font-size: var(--fs-h2);
+  max-width: 18ch;
+  margin-bottom: var(--sp-5);
+
+  @include down($bp-md) {
+    margin-bottom: var(--sp-3);
+  }
+}
+
+.split__p {
+  color: var(--text-muted);
+  max-width: 60ch;
+
+  & + & {
+    margin-top: var(--sp-4);
+  }
+}
+
+.split__p--lead {
+  font-size: var(--fs-lead);
+  color: var(--text);
+}
+
+.split__rest {
+  margin-top: var(--sp-4);
+
+  @include down($bp-md) {
+    &:not(.is-open) {
+      display: none;
+    }
+  }
+}
+
+// "Read more" — phones only; wider screens show every paragraph.
+.split__toggle {
+  display: none;
+
+  @include down($bp-md) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: var(--sp-1);
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 650;
+    color: var(--c-steel);
+    cursor: pointer;
+
+    .on-dark & {
+      color: var(--c-cyan-hi);
+    }
+  }
+}
+
+.split__bullets {
+  margin-top: var(--sp-5);
+  font-weight: 550;
+
+  @include down($bp-md) {
+    margin-top: var(--sp-4);
+    gap: var(--sp-1);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-5);
+  }
+}
+
+.split__cta {
+  margin-top: var(--sp-6);
+
+  @include down($bp-md) {
+    margin-top: var(--sp-5);
+  }
+}
+
+.split__frame {
+  @include crop-marks(var(--border-strong));
+  aspect-ratio: 5 / 4;
+  margin: 8px;
+
+  // Phones: a landscape strip, not a near-square block.
+  @include down($bp-md) {
+    aspect-ratio: 16 / 9;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

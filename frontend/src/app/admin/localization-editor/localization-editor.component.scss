@@ -1,0 +1,166 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.loc__hint {
+  margin: 0 0 0.8rem;
+  max-width: 68ch;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--adm-muted);
+}
+
+// One ruled list, not three cards: the languages are rows of a single setting.
+.loc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.loc__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--adm-surface);
+
+  & + & {
+    border-top: 1px solid var(--adm-border);
+  }
+
+  &.is-default {
+    background: var(--c-grey-100);
+  }
+
+  // Phones: the default choice drops under the name, the switch stays put.
+  @include down($bp-sm) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .loc__default {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .loc__switch {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+}
+
+.loc__text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.loc__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--c-navy-900);
+
+  .is-off & {
+    color: var(--adm-muted);
+  }
+}
+
+.loc__status {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--adm-muted);
+}
+
+.loc__default {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--c-navy-900);
+  cursor: pointer;
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--c-navy);
+  }
+
+  &.is-disabled {
+    color: var(--c-grey-500);
+    cursor: not-allowed;
+  }
+}
+
+// The button is the 44px hit area; the track inside it is the drawn switch.
+.loc__switch {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+    outline-offset: 0;
+    border-radius: 8px;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.loc__track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--c-grey-300);
+  transition: background var(--dur) var(--ease);
+
+  [aria-checked='true'] > & {
+    background: var(--c-navy);
+  }
+}
+
+.loc__knob {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 28, 79, 0.3);
+  transition: transform var(--dur) var(--ease);
+
+  [aria-checked='true'] & {
+    transform: translateX(18px);
+  }
+
+  :host-context([dir='rtl']) [aria-checked='true'] & {
+    transform: translateX(-18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc__track,
+  .loc__knob {
+    transition: none;
+  }
+}

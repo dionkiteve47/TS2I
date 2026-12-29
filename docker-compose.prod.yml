@@ -1,0 +1,72 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PRODUCTION overlay — VPS deployment behind Caddy (automatic Let's Encrypt TLS).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Differences from the base (local dev) stack:
+#   • cloudflared quick tunnel is replaced by Caddy on :80/:443 serving the real
+#     domain, so the site has a stable URL and a real certificate.
+#   • Postgres is NOT published to the host — only the compose network reaches it.
+#   • Secrets (DB password, JWT, admin login) come from .env.prod, never the repo.
+#   • ALLOWED_HOSTS / SITE_URL / CORS point at the real domain so SSR accepts the
+#     host and sitemap.xml + robots.txt emit canonical https URLs.
+# ─────────────────────────────────────────────────────────────────────────────
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+    # Do not expose the database to the public interface; drop the base port map.
+    ports: !reset []
+
+  backend:
+    environment:
+      DATABASE_URL: "postgresql://ts2i:${POSTGRES_PASSWORD:?}@postgres:5432/ts2i?schema=public"
+      CORS_ORIGIN: "https://${DOMAIN:?set DOMAIN in .env.prod}"
+      PUBLIC_API_URL: "https://${DOMAIN}"
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env.prod}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env.prod}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env.prod}
+      # Defaults assume an implicit-TLS mailbox on 465 (e.g. OVH); override in .env.prod.
+      SMTP_HOST: ${SMTP_HOST:-smtp.mail.ovh.net}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-TS2I <contact@ts2i.tn>}
+      MAIL_TO: ${MAIL_TO:-contact@ts2i.tn}
+    # Reached only through the SSR proxy on the internal network.
+    ports: !reset []
+
+  frontend:
+    environment:
+      ALLOWED_HOSTS: "${DOMAIN},www.${DOMAIN},localhost,127.0.0.1"
+      SITE_URL: "https://${DOMAIN}"
+    ports: !reset []
+
+  # Caddy terminates TLS, obtains/renews Let's Encrypt certs automatically and
+  # redirects www -> apex so the site has one canonical origin.
+  caddy:
+    image: caddy:2-alpine
+    container_name: ts2i-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+  # No public tunnel in production — the domain points straight at this VPS.
+  cloudflared:
+    profiles: ["disabled"]
+
+volumes:
+  caddy_data:
+  caddy_config:

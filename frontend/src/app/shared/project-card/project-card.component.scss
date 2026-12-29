@@ -1,0 +1,181 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pc {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: var(--c-ink);
+  background: var(--c-white);
+  border: 1px solid var(--line-paper-strong);
+  transition: border-color var(--dur) var(--ease);
+
+  // Hover motion only where there is a real pointer: on a phone a tap would
+  // leave the card stuck zoomed.
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--c-ink);
+
+      img {
+        transform: scale(1.035);
+      }
+
+      .pc__go {
+        transform: translate(2px, -2px);
+        color: var(--c-steel);
+      }
+    }
+  }
+
+  &:active {
+    border-color: var(--c-ink);
+  }
+}
+
+.pc__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--c-paper-2);
+
+  // The large card fills the feature layout's tall left column (desktop only;
+  // below that every card keeps the same 4:3 frame).
+  :host(.is-large) & {
+    @include up($bp-nav) {
+      aspect-ratio: auto;
+      flex: 1;
+      min-height: 280px;
+    }
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out);
+
+    @include reduce-motion {
+      transition: none;
+    }
+  }
+}
+
+// Title-block strip: category | year, ruled like a drawing cartouche.
+.pc__strip {
+  display: flex;
+  border-top: 1px solid var(--line-paper-strong);
+  border-bottom: 1px solid var(--line-paper);
+  @include label;
+  color: var(--c-ink-soft);
+
+  span {
+    padding: 0.5rem 0.9rem;
+  }
+}
+
+.pc__cat {
+  flex: 1;
+  color: var(--c-steel);
+}
+
+.pc__year {
+  border-inline-start: 1px solid var(--line-paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc__body {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4) 0.9rem var(--sp-5);
+  padding-inline-end: 3rem;
+}
+
+.pc__title {
+  @include display(106%, 700);
+  font-size: 1.12rem;
+  line-height: 1.25;
+
+  :host(.is-large) & {
+    @include up($bp-nav) {
+      font-size: var(--fs-h3);
+    }
+  }
+}
+
+.pc__summary {
+  color: var(--c-ink-soft);
+  max-width: 56ch;
+}
+
+.pc__sector {
+  font-size: var(--fs-small);
+  color: var(--c-ink-soft);
+}
+
+.pc__go {
+  position: absolute;
+  inset-inline-end: 0.9rem;
+  top: var(--sp-4);
+  color: var(--c-ink-soft);
+  transition:
+    transform var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+
+  :host-context([dir='rtl']) & {
+    transform: scaleX(-1);
+  }
+}
+
+// ── Row card (phones, plain grids) ──
+// Thumbnail on the start side, the title-block strip and title beside it:
+// ~150px per project instead of ~460px.
+@include down($bp-md) {
+  :host(.is-row) {
+    .pc {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+
+    .pc__media {
+      grid-row: 1 / span 2;
+      aspect-ratio: auto;
+      min-height: 7rem;
+      border-inline-end: 1px solid var(--line-paper-strong);
+    }
+
+    .pc__strip {
+      border-top: 0;
+
+      span {
+        padding: 0.4rem 0.7rem;
+      }
+    }
+
+    .pc__body {
+      align-content: start;
+      gap: var(--sp-1);
+      padding: 0.6rem 0.7rem 0.7rem;
+      padding-inline-end: 2.2rem;
+    }
+
+    .pc__title {
+      @include display(100%, 700);
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+
+    .pc__go {
+      inset-inline-end: 0.6rem;
+      top: 0.6rem;
+    }
+  }
+}

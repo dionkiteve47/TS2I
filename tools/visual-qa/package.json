@@ -1,0 +1,12 @@
+{
+  "name": "ts2i-visual-qa",
+  "private": true,
+  "description": "Real-time screenshots of the running site with the locally installed Chrome (see .claude/skills/visual-qa).",
+  "type": "module",
+  "scripts": {
+    "shoot": "node shoot.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

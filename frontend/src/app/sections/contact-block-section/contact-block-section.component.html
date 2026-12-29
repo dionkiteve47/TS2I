@@ -1,0 +1,63 @@
+<section class="sec sec--paper">
+  <div class="cb container--wide">
+    <div class="cb__info">
+      <h2 class="cb__title">{{ content().title | localize }}</h2>
+      @if (content().intro | localize) {
+        <p class="cb__intro">{{ content().intro | localize }}</p>
+      }
+
+      <dl class="cb__sheet">
+        @if (contact()?.address) {
+          <div class="cb__row">
+            <dt><ui-icon name="map-pin" [size]="18" />{{ t.address | localize }}</dt>
+            <dd>{{ contact()?.address | localize }}</dd>
+          </div>
+        }
+        @if (phones().length) {
+          <div class="cb__row">
+            <dt><ui-icon name="phone" [size]="18" />{{ t.phone | localize }}</dt>
+            <dd>
+              @for (p of phones(); track p.href) {
+                <a [href]="p.href" dir="ltr">{{ p.label }}</a>
+              }
+            </dd>
+          </div>
+        }
+        @if (contact()?.emails?.length) {
+          <div class="cb__row">
+            <dt><ui-icon name="mail" [size]="18" />{{ t.email | localize }}</dt>
+            <dd>
+              @for (e of contact()?.emails; track e) {
+                <a [href]="'mailto:' + e">{{ e }}</a>
+              }
+            </dd>
+          </div>
+        }
+        @if (whatsapp(); as wa) {
+          <div class="cb__row">
+            <dt><ui-icon name="whatsapp" [size]="18" />{{ t.whatsapp | localize }}</dt>
+            <dd><a [href]="wa" target="_blank" rel="noopener noreferrer">{{ t.write | localize }}</a></dd>
+          </div>
+        }
+        @if (contact()?.hours) {
+          <div class="cb__row">
+            <dt><ui-icon name="clock" [size]="18" />{{ t.hours | localize }}</dt>
+            <dd>{{ contact()?.hours | localize }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="cb__form" [id]="anchor">
+      <app-quote-form [title]="content().formTitle" />
+    </div>
+
+    <!-- After the form in the source: on a phone the map is the last thing needed.
+         On desktop the grid puts it back under the contact sheet. -->
+    @if (mapUrl(); as url) {
+      <div class="cb__map">
+        <iframe [src]="url" [title]="t.map | localize" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    }
+  </div>
+</section>

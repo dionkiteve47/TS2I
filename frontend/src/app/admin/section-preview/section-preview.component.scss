@@ -1,0 +1,104 @@
+:host {
+  display: block;
+}
+
+.sp {
+  max-width: 100%;
+  border: 1px solid var(--adm-border, #e2e7f0);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.sp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--adm-border, #e2e7f0);
+  background: #f8fafc;
+}
+
+.sp__title {
+  margin: 0;
+  flex: 1;
+}
+
+.sp__langs {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.sp__lang {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--adm-border, #e2e7f0);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--adm-muted, #6a7488);
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+    color: #fff;
+  }
+}
+
+.sp__zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sp__zoom-val {
+  min-width: 38px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--adm-muted, #6a7488);
+}
+
+.sp__frame {
+  max-height: 520px;
+  // The desktop-width stage may still be wider than the frame once the fit
+  // scale hits its floor — it scrolls here, inside the card, never on the page.
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    repeating-conic-gradient(#f1f4f9 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+}
+
+// The section renders at its natural desktop width (set inline); `zoom` shrinks
+// it to fit while keeping layout — media queries included — faithful to the
+// real site. Fitted to the frame width by a ResizeObserver.
+.sp__stage {
+  transform-origin: top left;
+}
+
+@media (max-width: 600px) {
+  // The toolbar carried a title, three language buttons, two zoom buttons and
+  // a "fit" button — on a phone that wrapped into three rows above a preview
+  // barely taller than itself. The title goes (the section's own row already
+  // names it) and the controls sit on one line.
+  .sp__title {
+    display: none;
+  }
+
+  .sp__bar {
+    gap: 0.35rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .sp__langs {
+    flex: 1;
+  }
+
+  .sp__frame {
+    max-height: 340px;
+  }
+}

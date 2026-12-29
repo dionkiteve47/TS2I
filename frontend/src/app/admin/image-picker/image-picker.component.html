@@ -1,0 +1,141 @@
+<div class="ip">
+  <button type="button" class="ip__thumb" (click)="openPicker()" [class.is-empty]="!value()">
+    @if (value()) {
+      @if (isVideo()) {
+        <span class="ip__thumb-video">
+          ▶ {{ (isExternal() ? t.imagePicker.linkedVideo : t.imagePicker.videoFile) | localize }}
+        </span>
+      } @else {
+        <img [src]="value() | mediaUrl" alt="" loading="lazy" />
+      }
+    } @else {
+      <span class="ip__thumb-empty">
+        {{ (isVideo() ? t.imagePicker.noVideo : t.imagePicker.noImage) | localize }}
+      </span>
+    }
+  </button>
+
+  <div class="ip__side">
+    <div class="ip__actions">
+      <button type="button" class="adm-btn adm-btn--sm" (click)="openPicker()">
+        @if (value()) {
+          {{ (isVideo() ? t.imagePicker.changeVideo : t.imagePicker.changeImage) | localize }}
+        } @else {
+          {{ (isVideo() ? t.imagePicker.chooseVideo : t.imagePicker.chooseImage) | localize }}
+        }
+      </button>
+      @if (value()) {
+        <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" (click)="clear()">
+          {{ t.common.remove | localize }}
+        </button>
+      }
+    </div>
+    <p class="ip__path">{{ value() || (t.imagePicker.nothingSelected | localize) }}</p>
+  </div>
+</div>
+
+@if (open()) {
+  <div class="ip-modal" (click)="closePicker()">
+    <div class="ip-modal__panel adm-card" (click)="$event.stopPropagation()">
+      <header class="ip-modal__head">
+        <h3>{{ (isVideo() ? t.imagePicker.modalVideo : t.imagePicker.modalImage) | localize }}</h3>
+        <button
+          type="button"
+          class="adm-btn adm-btn--ghost adm-btn--sm"
+          [attr.aria-label]="t.common.close | localize"
+          (click)="closePicker()"
+        >✕</button>
+      </header>
+
+      <div class="ip-modal__bar">
+        @if (!isVideo()) {
+          <div class="ip-modal__tabs">
+            <button
+              type="button"
+              class="ip-tab"
+              [class.is-active]="tab() === 'photos'"
+              (click)="tab.set('photos')"
+            >
+              {{ t.imagePicker.sitePhotos | localize }} ({{ photos().length }})
+            </button>
+            <button
+              type="button"
+              class="ip-tab"
+              [class.is-active]="tab() === 'uploads'"
+              (click)="tab.set('uploads')"
+            >
+              {{ t.imagePicker.myUploads | localize }} ({{ uploads().length }})
+            </button>
+          </div>
+        }
+
+        <input
+          class="adm-input ip-modal__search"
+          type="search"
+          [placeholder]="t.common.search | localize"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+
+        <label class="adm-btn adm-btn--crimson adm-btn--sm ip-modal__upload">
+          {{ (uploading() ? t.media.uploading : t.imagePicker.uploadNew) | localize }}
+          <input type="file" [accept]="accept()" hidden (change)="onFile($event)" [disabled]="uploading()" />
+        </label>
+      </div>
+
+      @if (isVideo()) {
+        <div class="ip-modal__external">
+          <span class="adm-label">{{ t.imagePicker.orPasteLink | localize }}</span>
+          <div class="ip-modal__external-row">
+            <input
+              class="adm-input"
+              placeholder="https://www.youtube.com/watch?v=…"
+              [value]="externalUrl()"
+              (input)="externalUrl.set($any($event.target).value)"
+            />
+            <button type="button" class="adm-btn adm-btn--sm" (click)="useExternal()">
+              {{ t.imagePicker.useLink | localize }}
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (error()) {
+        <p class="ip-modal__error">{{ error() }}</p>
+      }
+
+      @if (items().length) {
+        <div class="ip-modal__grid">
+          @for (item of items(); track item.path) {
+            <button
+              type="button"
+              class="ip-card"
+              [class.is-current]="item.path === value()"
+              (click)="choose(item)"
+              [title]="item.path"
+            >
+              @if (isVideo()) {
+                <span class="ip-card__video">▶</span>
+              } @else {
+                <img [src]="item.path | mediaUrl" alt="" loading="lazy" />
+              }
+              <span class="ip-card__label">{{ item.label }}</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="ip-modal__empty">
+          @if (query()) {
+            {{ t.imagePicker.noMatch | localize }} “{{ query() }}”.
+          } @else if (isVideo()) {
+            {{ t.imagePicker.noVideos | localize }}
+          } @else if (tab() === 'uploads') {
+            {{ t.imagePicker.noUploads | localize }}
+          } @else {
+            {{ t.imagePicker.noSitePhotos | localize }}
+          }
+        </p>
+      }
+    </div>
+  </div>
+}

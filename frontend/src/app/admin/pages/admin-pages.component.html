@@ -1,0 +1,26 @@
+<header class="ap__head">
+  <div>
+    <h1>{{ t.pages.title | localize }}</h1>
+    <p class="ap__sub">{{ t.pages.subtitle | localize }}</p>
+  </div>
+</header>
+
+@if (loading()) {
+  <p class="ap__loading">{{ t.common.loading | localize }}</p>
+} @else {
+  <div class="ap__grid">
+    @for (page of pages(); track page.id) {
+      <a class="adm-card ap__card" [routerLink]="editLink(page.id)">
+        <div class="ap__card-top">
+          <h3 class="ap__title">{{ page.title | localize }}</h3>
+          <span class="adm-badge" [class.adm-badge--muted]="page.status !== 'PUBLISHED'">
+            {{ statusLabel(page.status) | localize }}
+          </span>
+        </div>
+        <p class="ap__slug">/{{ page.slug }}</p>
+        <p class="ap__meta">{{ sectionCount(page) }} {{ t.pages.sectionsCount | localize }}</p>
+        <span class="ap__edit">{{ t.pages.editContent | localize }} {{ arrow() }}</span>
+      </a>
+    }
+  </div>
+}

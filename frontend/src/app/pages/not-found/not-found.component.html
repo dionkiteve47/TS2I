@@ -1,0 +1,19 @@
+<section class="nf sec--blueprint on-dark">
+  <div class="nf__inner container--wide">
+    <svg class="nf__fig" viewBox="0 0 320 200" aria-hidden="true">
+      <!-- A plate whose bore is missing: the dimension points at nothing. -->
+      <rect class="nf__plate" x="40" y="40" width="240" height="120" rx="14" />
+      <circle class="nf__ghost" cx="160" cy="100" r="34" />
+      <path class="nf__dim" d="M136 76 L96 24 H40" />
+      <text class="nf__code" x="40" y="18">Ø404</text>
+    </svg>
+    <div>
+      <h1 class="nf__title">{{ t.title | localize }}</h1>
+      <p class="nf__text">{{ t.text | localize }}</p>
+      <div class="nf__actions">
+        <ui-button [href]="'/'" size="lg" icon="arrow-right">{{ t.home | localize }}</ui-button>
+        <ui-button [href]="'/realisations'" variant="outline-light" size="lg">{{ t.projects | localize }}</ui-button>
+      </div>
+    </div>
+  </div>
+</section>

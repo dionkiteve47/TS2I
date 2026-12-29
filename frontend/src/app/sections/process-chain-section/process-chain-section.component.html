@@ -1,0 +1,27 @@
+<section class="sec sec--blueprint on-dark">
+  <div class="container--wide">
+    <header class="sec-head">
+      <h2>{{ content().title | localize }}</h2>
+      @if (content().intro) {
+        <p>{{ content().intro | localize }}</p>
+      }
+    </header>
+
+    <ol class="chain" [style.--steps]="content().steps?.length || 1">
+      @for (step of content().steps; track $index; let i = $index; let last = $last) {
+        <li class="chain__step" [class.is-last]="last">
+          <div class="chain__dim" aria-hidden="true">
+            <i class="chain__arw chain__arw--s"></i>
+            <span class="chain__num">{{ pad(i) }}</span>
+            <i class="chain__arw chain__arw--e"></i>
+            @if (last) {
+              <i class="chain__end"></i>
+            }
+          </div>
+          <h3 class="chain__title"><span class="visually-hidden">{{ pad(i) }}. </span>{{ step.title | localize }}</h3>
+          <p class="chain__text">{{ step.text | localize }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,132 @@
+<section class="hero sec--blueprint on-dark">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <h1 class="hero__title">{{ content().title | localize }}</h1>
+      @if (content().subtitle) {
+        <p class="hero__lead">{{ content().subtitle | localize }}</p>
+      }
+      <div class="hero__ctas">
+        @if (content().primaryCta?.href) {
+          <ui-button [href]="content().primaryCta.href" size="lg" icon="arrow-right">{{ content().primaryCta.label | localize }}</ui-button>
+        }
+        @if (content().secondaryCta?.href) {
+          <ui-button [href]="content().secondaryCta.href" variant="outline-light" size="lg">{{ content().secondaryCta.label | localize }}</ui-button>
+        }
+      </div>
+    </div>
+
+    <figure class="hero__art">
+      <svg
+        #art
+        [class]="'part is-' + phase()"
+        viewBox="0 0 640 500"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        [attr.aria-label]="t.figure | localize"
+      >
+        <defs>
+          <!-- Honeycomb cutting bed -->
+          <pattern [attr.id]="id + '-hc'" width="17.32" height="30" patternUnits="userSpaceOnUse" patternTransform="scale(0.9)">
+            <path class="bed__cell" d="M8.66 0 L17.32 5 V15 L8.66 20 L0 15 V5 Z M8.66 20 V30" />
+          </pattern>
+          <marker [attr.id]="id + '-ar'" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path class="dims__arrow" d="M0 1.6 L10 5 L0 8.4 Z" />
+          </marker>
+          <radialGradient [attr.id]="id + '-glow'">
+            <stop offset="0" stop-color="#fff6e6" stop-opacity="1" />
+            <stop offset="0.35" stop-color="#ff8a3d" stop-opacity="0.75" />
+            <stop offset="1" stop-color="#ff8a3d" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <rect class="bed" width="640" height="500" [attr.fill]="'url(#' + id + '-hc)'" />
+        <rect class="sheet" x="96" y="92" width="448" height="316" />
+
+        <g class="part__body">
+          <path
+            class="part__fill"
+            fill-rule="evenodd"
+            d="M164 140 H476 A24 24 0 0 1 500 164 V218 A32 32 0 0 0 500 282 V336 A24 24 0 0 1 476 360 H164 A24 24 0 0 1 140 336 V164 A24 24 0 0 1 164 140 Z
+               M195 184 A11 11 0 1 1 173 184 A11 11 0 1 1 195 184 Z
+               M467 184 A11 11 0 1 1 445 184 A11 11 0 1 1 467 184 Z
+               M195 316 A11 11 0 1 1 173 316 A11 11 0 1 1 195 316 Z
+               M467 316 A11 11 0 1 1 445 316 A11 11 0 1 1 467 316 Z
+               M356 250 A56 56 0 1 1 244 250 A56 56 0 1 1 356 250 Z
+               M376 191 H426 A9 9 0 0 1 426 209 H376 A9 9 0 0 1 376 191 Z"
+          />
+          <!-- Cut order = DOM order: bolt holes, slot, bore, then the outer contour last. -->
+          <path class="kerf" d="M195 184 A11 11 0 1 1 173 184 A11 11 0 1 1 195 184" />
+          <path class="kerf" d="M467 184 A11 11 0 1 1 445 184 A11 11 0 1 1 467 184" />
+          <path class="kerf" d="M467 316 A11 11 0 1 1 445 316 A11 11 0 1 1 467 316" />
+          <path class="kerf" d="M195 316 A11 11 0 1 1 173 316 A11 11 0 1 1 195 316" />
+          <path class="kerf" d="M376 191 H426 A9 9 0 0 1 426 209 H376 A9 9 0 0 1 376 191" />
+          <path class="kerf" d="M356 250 A56 56 0 1 1 244 250 A56 56 0 1 1 356 250" />
+          <path class="kerf" d="M164 140 H476 A24 24 0 0 1 500 164 V218 A32 32 0 0 0 500 282 V336 A24 24 0 0 1 476 360 H164 A24 24 0 0 1 140 336 V164 A24 24 0 0 1 164 140" />
+        </g>
+
+        <g class="centerlines">
+          <path d="M228 250 H372 M300 178 V322" />
+          <path d="M184 168 V200 M168 184 H200 M456 168 V200 M440 184 H472 M184 300 V332 M168 316 H200 M456 300 V332 M440 316 H472" />
+        </g>
+
+        <g class="dims">
+          <g class="dims__item">
+            <path class="dims__ext" d="M140 132 V88 M500 132 V88" />
+            <path class="dims__line" d="M140 100 H500" [attr.marker-start]="'url(#' + id + '-ar)'" [attr.marker-end]="'url(#' + id + '-ar)'" />
+            <text class="dims__text" x="320" y="91" text-anchor="middle">360</text>
+          </g>
+          <g class="dims__item">
+            <path class="dims__ext" d="M132 140 H88 M132 360 H88" />
+            <path class="dims__line" d="M100 140 V360" [attr.marker-start]="'url(#' + id + '-ar)'" [attr.marker-end]="'url(#' + id + '-ar)'" />
+            <text class="dims__text" x="91" y="250" text-anchor="middle" transform="rotate(-90 91 250)">220</text>
+          </g>
+          <g class="dims__item">
+            <path class="dims__line" d="M260.4 289.6 L214 398 H176" [attr.marker-start]="'url(#' + id + '-ar)'" />
+            <text class="dims__text" x="176" y="392" text-anchor="start">Ø112</text>
+          </g>
+          <g class="dims__item">
+            <path class="dims__line" d="M463.8 323.8 L514 398 H566" [attr.marker-start]="'url(#' + id + '-ar)'" />
+            <text class="dims__text" x="566" y="392" text-anchor="end">4× Ø22</text>
+          </g>
+          <g class="dims__item">
+            <path class="dims__line" d="M468 250 H594" [attr.marker-start]="'url(#' + id + '-ar)'" />
+            <text class="dims__text" x="594" y="242" text-anchor="end">R32</text>
+          </g>
+        </g>
+
+        <g class="head" transform="translate(600 40)">
+          <circle class="head__halo" r="18" [attr.fill]="'url(#' + id + '-glow)'" />
+          <path class="head__cross" d="M-15 0 H-6 M6 0 H15 M0 -15 V-6 M0 6 V15" />
+          <circle class="head__ring" r="6" />
+          <circle class="head__dot" r="2.2" />
+        </g>
+      </svg>
+      <canvas #sparks class="hero__sparks" aria-hidden="true"></canvas>
+
+      <figcaption class="hud">
+        <span class="hud__status" aria-live="polite">
+          <i class="hud__led" [class.is-on]="phase() === 'cutting'"></i>
+          {{ (phase() === 'cutting' ? t.cutting : phase() === 'done' ? t.done : t.idle) | localize }}
+        </span>
+        <span class="hud__xy" aria-hidden="true" dir="ltr">X <b #hudX>0000.0</b> Y <b #hudY>0000.0</b></span>
+      </figcaption>
+      <div class="hud hud--foot">
+        <span>{{ t.units | localize }}</span>
+        <button type="button" class="hud__replay" (click)="replay()" [disabled]="phase() === 'cutting'">
+          <ui-icon name="replay" [size]="16" />{{ t.replay | localize }}
+        </button>
+      </div>
+    </figure>
+  </div>
+
+  @if (content().readout?.length) {
+    <dl class="hero__readout">
+      @for (r of content().readout; track $index) {
+        <div class="hero__cell">
+          <dt>{{ r.label | localize }}</dt>
+          <dd>{{ r.value | localize }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</section>

@@ -1,0 +1,62 @@
+<div class="admin-root admin">
+  <aside class="admin__sidebar" [class.is-open]="menuOpen()">
+    <a class="admin__brand" [routerLink]="link('/admin/pages')">
+      <ui-brand-mark class="admin__mark" tone="dark" />
+      <span>{{ t.nav.brand | localize }}</span>
+    </a>
+    <nav class="admin__nav">
+      @for (item of nav; track item.path) {
+        <a class="admin__link" [routerLink]="link(item.path)" routerLinkActive="is-active" (click)="menuOpen.set(false)">
+          <ui-icon [name]="item.icon" [size]="18" />
+          <span>{{ item.label | localize }}</span>
+        </a>
+      }
+    </nav>
+    <!-- Phones: who is signed in + sign out live in the drawer, not the top bar. -->
+    <div class="admin__side-foot">
+      <span class="admin__side-user">{{ user()?.name || user()?.email }}</span>
+      <button type="button" class="adm-btn admin__side-out" (click)="logout()">{{ t.nav.signOut | localize }}</button>
+    </div>
+  </aside>
+  @if (menuOpen()) {
+    <div class="admin__scrim" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <div class="admin__main">
+    <header class="admin__topbar">
+      <button
+        class="admin__burger adm-btn adm-btn--ghost adm-btn--sm"
+        [attr.aria-label]="t.nav.menu | localize"
+        (click)="menuOpen.set(!menuOpen())"
+      >☰</button>
+      <div class="admin__spacer"></div>
+
+      <!-- Interface language: swaps the :lang segment of the URL, so the admin,
+           the "view site" link and the page previews all follow one locale. -->
+      <div class="admin__langs" role="group" [attr.aria-label]="t.nav.interfaceLanguage | localize">
+        @for (l of locales; track l) {
+          <button
+            type="button"
+            class="admin__lang"
+            [class.is-active]="lang.current() === l"
+            [attr.aria-pressed]="lang.current() === l"
+            [attr.lang]="l"
+            (click)="switchLanguage(l)"
+          >{{ langLabels[l] }}</button>
+        }
+      </div>
+
+      <a class="adm-btn adm-btn--ghost adm-btn--sm" [routerLink]="link('/')" target="_blank">
+        {{ t.nav.viewSite | localize }} ↗
+      </a>
+      <span class="admin__user">{{ user()?.name || user()?.email }}</span>
+      <button class="adm-btn adm-btn--ghost adm-btn--sm admin__out" (click)="logout()">
+        {{ t.nav.signOut | localize }}
+      </button>
+    </header>
+
+    <main class="admin__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<section class="sec split" [class.sec--blueprint]="dark()" [class.on-dark]="dark()" [class.sec--paper]="!dark()">
+  <div class="split__inner container--wide" [class.split__inner--flip]="content().imageSide === 'left'">
+    <div class="split__copy">
+      <h2 class="split__title">{{ content().title | localize }}</h2>
+      @if (paragraphs()[0]; as lead) {
+        <p class="split__p split__p--lead">{{ lead }}</p>
+      }
+      @if (rest().length) {
+        <!-- Phones fold the paragraphs after the lead behind "Read more". -->
+        <div class="split__rest" [id]="id + '-rest'" [class.is-open]="expanded()">
+          @for (p of rest(); track $index) {
+            <p class="split__p">{{ p }}</p>
+          }
+        </div>
+        <button
+          type="button"
+          class="split__toggle"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-controls]="id + '-rest'"
+          (click)="expanded.set(!expanded())"
+        >
+          <ui-icon [name]="expanded() ? 'minus' : 'plus'" [size]="16" />
+          {{ (expanded() ? t.less : t.more) | localize }}
+        </button>
+      }
+      @if (bullets().length) {
+        <ul class="pixel-list split__bullets">
+          @for (b of bullets(); track $index) {
+            <li>{{ b | localize }}</li>
+          }
+        </ul>
+      }
+      @if (content().ctaHref && (content().ctaLabel | localize)) {
+        <ui-button class="split__cta" [href]="content().ctaHref" [variant]="dark() ? 'primary' : 'secondary'" icon="arrow-right">
+          {{ content().ctaLabel | localize }}
+        </ui-button>
+      }
+    </div>
+    @if (content().image) {
+      <div class="split__frame">
+        <img [src]="content().image | mediaUrl" [attr.srcset]="content().image | srcset" sizes="(min-width: 1024px) 50vw, 100vw" alt="" loading="lazy" />
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,139 @@
+@use 'mixins' as *;
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-6);
+
+  // Phones: one swipeable row of chips instead of three wrapped rows.
+  @include down($bp-md) {
+    @include swipe-rail($snap: false);
+    flex-wrap: nowrap;
+    margin-bottom: var(--sp-5);
+  }
+}
+
+.filters__btn {
+  flex: none;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid var(--line-paper-strong);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  color: var(--c-ink-soft);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--c-ink);
+      border-color: var(--c-ink);
+    }
+  }
+
+  &.is-active {
+    background: var(--c-blueprint);
+    border-color: var(--c-blueprint);
+    color: var(--c-white);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: var(--sp-5);
+
+  // Phones: compact row cards (project-card .is-row) in a tight list.
+  @include down($bp-md) {
+    gap: var(--sp-3);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up($bp-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// Home teaser. Phones: a swipeable rail, the next card peeking in to invite
+// the swipe. Desktop: one large card on the left, the rest stacked beside it.
+.grid--feature {
+  @include down($bp-md) {
+    @include swipe-rail;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: var(--sp-4);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up($bp-nav) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-auto-rows: auto;
+
+    > :first-child {
+      grid-row: span 3;
+    }
+  }
+}
+
+.grid--feature > :not(:first-child) {
+  @include up($bp-nav) {
+    ::ng-deep .pc {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    ::ng-deep .pc__media {
+      flex: 0 0 38%;
+      aspect-ratio: 1;
+    }
+
+    ::ng-deep .pc__strip {
+      order: 2;
+      flex: 1 0 100%;
+    }
+
+    ::ng-deep .pc__body {
+      flex: 1;
+      align-content: start;
+    }
+  }
+}
+
+.grid--skeleton span {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(90deg, var(--c-paper) 0%, var(--c-paper-2) 50%, var(--c-paper) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.empty {
+  color: var(--c-ink-soft);
+  padding-block: var(--sp-6);
+}
+
+.more {
+  margin-top: var(--sp-6);
+
+  @include down($bp-md) {
+    margin-top: var(--sp-5);
+  }
+}

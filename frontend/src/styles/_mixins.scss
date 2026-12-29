@@ -1,0 +1,143 @@
+// Reusable SCSS mixins. Import with `@use 'mixins' as *;` (stylePreprocessorOptions
+// puts src/styles on the include path).
+
+// Breakpoints (mobile-first: styles apply at >= width)
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+// Full desktop navigation (6 links + languages + CTA) needs this much width;
+// below it the header shows the drawer.
+$bp-nav: 1200px;
+
+@mixin up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+@mixin down($bp) {
+  @media (max-width: ($bp - 1px)) {
+    @content;
+  }
+}
+
+@mixin container($max: var(--container)) {
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@mixin section-padding {
+  padding-block: var(--section-py);
+}
+
+@mixin focus-ring {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+
+/**
+ * Grow a small inline link's hit area without moving the layout (padding out,
+ * negative margin back in): ≥ 24px for a mouse (WCAG 2.5.8), ~44px on touch.
+ */
+@mixin touch-pad($pad: 0.85rem) {
+  display: inline-block;
+  padding-block: 0.25rem;
+  margin-block: -0.25rem;
+
+  @media (pointer: coarse) {
+    display: inline-block;
+    padding-block: $pad;
+    margin-block: calc(#{$pad} * -1);
+  }
+}
+
+/**
+ * Phone swipe rail: a horizontal row that bleeds to the screen edges, snaps,
+ * and hides its scrollbar. Give the items a width below 100% so the next one
+ * peeks in and invites the swipe. `$snap: false` for a free-scrolling row of chips.
+ */
+@mixin swipe-rail($snap: true) {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @if $snap {
+    scroll-snap-type: x mandatory;
+
+    > * {
+      scroll-snap-align: start;
+    }
+  }
+}
+
+@mixin reduce-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+/** Expanded display type — headlines, the wordmark. */
+@mixin display($wdth: var(--wdth-display), $weight: 780) {
+  font-family: var(--font-display);
+  font-stretch: $wdth;
+  font-weight: $weight;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/** Condensed spec label — sentence case, never all caps. */
+@mixin label {
+  font-stretch: var(--wdth-label);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+/** The blueprint ground: deep navy + two-scale drafting grid. */
+@mixin blueprint-ground($fade: true) {
+  background-color: var(--c-blueprint);
+  background-image:
+    linear-gradient(var(--line-blue) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-blue) 1px, transparent 1px),
+    linear-gradient(rgba(160, 190, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 190, 255, 0.06) 1px, transparent 1px);
+  background-size:
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor);
+  background-position: -1px -1px;
+  color: var(--text-on-dark);
+}
+
+/** Corner crop marks around a framed image (the plotter's registration marks). */
+@mixin crop-marks($color: var(--line-paper-strong), $len: 14px, $gap: 8px) {
+  position: relative;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(#{$gap} * -1);
+    pointer-events: none;
+    background:
+      linear-gradient($color, $color) top left / #{$len} 1px no-repeat,
+      linear-gradient($color, $color) top left / 1px #{$len} no-repeat,
+      linear-gradient($color, $color) top right / #{$len} 1px no-repeat,
+      linear-gradient($color, $color) top right / 1px #{$len} no-repeat;
+  }
+  &::after {
+    transform: scaleY(-1);
+  }
+}

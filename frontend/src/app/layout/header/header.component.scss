@@ -1,0 +1,273 @@
+@use 'mixins' as *;
+
+:host {
+  display: contents;
+}
+
+.hdr {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: var(--z-header);
+  color: var(--text-on-dark);
+  border-bottom: 1px solid transparent;
+  transition: border-color 260ms var(--ease);
+
+  // The frosted background lives on a pseudo-element: a backdrop-filter on
+  // .hdr itself would make the header the containing block of the fixed
+  // drawer, collapsing the open menu to the header's 64px.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transition:
+      background-color 260ms var(--ease),
+      backdrop-filter 260ms var(--ease);
+  }
+
+  &.is-solid {
+    border-bottom-color: var(--line-blue);
+
+    &::before {
+      background: rgba(20, 28, 79, 0.9);
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
+  }
+}
+
+.hdr__bar {
+  @include container(var(--container-wide));
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  // Landscape iPhone: keep the bar clear of the notch.
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+// ── Brand lockup: traced mark + wordmark set in Archivo expanded ──
+.hdr__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  text-decoration: none;
+  flex: none;
+}
+
+.hdr__mark {
+  width: 54px;
+
+  @include down($bp-sm) {
+    width: 46px;
+  }
+}
+
+.hdr__word {
+  display: grid;
+  line-height: 1;
+}
+
+.hdr__name {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 1.32rem;
+  letter-spacing: 0.04em;
+
+  @include down($bp-sm) {
+    font-size: 1.18rem;
+  }
+}
+
+.hdr__legal {
+  @include label;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-on-dark-muted);
+  margin-top: 4px;
+  max-width: 21ch;
+  line-height: 1.2;
+  display: none;
+
+  @include up(1360px) {
+    display: block;
+  }
+}
+
+// ── Desktop nav ──
+.hdr__nav {
+  display: none;
+  align-items: center;
+  gap: clamp(0.8rem, 0.2rem + 1.2vw, 1.8rem);
+  margin-inline: auto;
+
+  @include up($bp-nav) {
+    display: flex;
+  }
+}
+
+.hdr__link {
+  position: relative;
+  font-size: 0.93rem;
+  font-weight: 550;
+  text-decoration: none;
+  padding-block: 0.6rem;
+  color: var(--text-on-dark-muted);
+  transition: color var(--dur) var(--ease);
+  white-space: nowrap;
+
+  // The active page gets a cyan "kerf" line under it.
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.2rem;
+    height: 2px;
+    background: var(--c-cyan);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 280ms var(--ease-out);
+  }
+
+  &:hover,
+  &.is-active {
+    color: var(--c-white);
+  }
+
+  &.is-active::after {
+    transform: scaleX(1);
+  }
+}
+
+.hdr__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-inline-start: auto;
+
+  @include up($bp-nav) {
+    margin-inline-start: 0;
+  }
+}
+
+.hdr__langs,
+.hdr__cta {
+  display: none;
+
+  @include up($bp-md) {
+    display: inline-flex;
+  }
+}
+
+.hdr__burger {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 1px solid var(--line-blue-strong);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+
+  &:active {
+    background: rgba(160, 190, 255, 0.12);
+  }
+
+  @include up($bp-nav) {
+    display: none;
+  }
+}
+
+// ── Mobile drawer ──
+.drawer {
+  @include blueprint-ground;
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--sp-6) var(--gutter) var(--sp-7);
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition:
+    opacity 240ms var(--ease),
+    transform 240ms var(--ease),
+    visibility 0s linear 240ms;
+
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 240ms var(--ease),
+      transform 240ms var(--ease);
+  }
+
+  @include up($bp-nav) {
+    display: none;
+  }
+
+  // Landscape phone: two columns of smaller links so the foot stays on screen.
+  @media (max-height: 520px) and (orientation: landscape) {
+    padding-block: var(--sp-4);
+  }
+}
+
+.drawer__nav {
+  display: grid;
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--sp-6);
+  }
+}
+
+.drawer__link {
+  @include display(115%, 700);
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem);
+  text-decoration: none;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--line-blue);
+  color: var(--text-on-dark-muted);
+
+  &:active {
+    color: var(--c-white);
+  }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    font-size: 1.25rem;
+    padding-block: 0.55rem;
+  }
+
+  &.is-active {
+    color: var(--c-white);
+    border-bottom-color: var(--c-cyan);
+  }
+}
+
+.drawer__foot {
+  display: grid;
+  gap: var(--sp-5);
+  margin-top: var(--sp-7);
+  // Clear the iPhone home indicator.
+  padding-bottom: env(safe-area-inset-bottom);
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    align-items: center;
+    margin-top: var(--sp-5);
+  }
+}
+
+.drawer__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--c-cyan-hi);
+}

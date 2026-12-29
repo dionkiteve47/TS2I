@@ -1,0 +1,131 @@
+@switch (kind) {
+  @case ('localized') {
+    <div class="fe-loc">
+      @for (lang of langs; track lang) {
+        <div class="fe-loc__lang">
+          <span class="fe-loc__code">{{ lang }}</span>
+          @if (isLong(fieldKey)) {
+            <textarea class="adm-textarea" [value]="value[lang] || ''" (input)="setLocalized(lang, $any($event.target).value)"></textarea>
+          } @else {
+            <input class="adm-input" [value]="value[lang] || ''" (input)="setLocalized(lang, $any($event.target).value)" />
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @case ('array') {
+    <div class="fe-arr">
+      @for (item of value; track $index) {
+        <div class="fe-arr__item">
+          <div class="fe-arr__bar">
+            <span class="fe-arr__idx">#{{ $index + 1 }}</span>
+            <div class="fe-arr__ctl">
+              <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="move($index, -1)" [disabled]="$index === 0">↑</button>
+              <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="move($index, 1)" [disabled]="$index === value.length - 1">↓</button>
+              @if (!isFixedList) {
+                <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" (click)="remove($index)">✕</button>
+              }
+            </div>
+          </div>
+          <app-field-editor [fieldKey]="fieldKey" [path]="path" [value]="item" (valueChange)="setItem($index, $event)" />
+        </div>
+      }
+      @if (!isFixedList) {
+        <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm fe-arr__add" (click)="add()">
+          {{ t.fields.addItem | localize }}
+        </button>
+      }
+    </div>
+  }
+
+  @case ('object') {
+    <div class="fe-obj">
+      @for (key of keys(); track key) {
+        <div class="fe-obj__field">
+          <span class="adm-label">{{ label(key) | localize }}</span>
+          <app-field-editor
+            [fieldKey]="key"
+            [path]="childPath(key)"
+            [value]="value[key]"
+            (valueChange)="setKey(key, $event)"
+          />
+        </div>
+      }
+    </div>
+  }
+
+  @case ('boolean') {
+    <label class="fe-bool">
+      <input type="checkbox" [checked]="value" (change)="setBool($any($event.target).checked)" />
+      <span>{{ (value ? t.common.yes : t.common.no) | localize }}</span>
+    </label>
+  }
+
+  @case ('number') {
+    <input type="number" class="adm-input" [value]="value" (input)="setNumber($any($event.target).value)" />
+  }
+
+  @case ('image') {
+    <app-image-picker [value]="value || ''" (valueChange)="setString($event)" />
+  }
+
+  @case ('video') {
+    <app-image-picker kind="video" [value]="value || ''" (valueChange)="setString($event)" />
+  }
+
+  @case ('icon') {
+    <div class="fe-icons">
+      @for (name of iconNames; track name) {
+        <button
+          type="button"
+          class="fe-icons__btn"
+          [class.is-active]="value === name"
+          [title]="name"
+          (click)="setString(name)"
+        >
+          <ui-icon [name]="name" [size]="20" />
+        </button>
+      }
+    </div>
+  }
+
+  @case ('enum') {
+    <select class="adm-select" [value]="value" (change)="setString($any($event.target).value)">
+      @for (opt of options; track opt.value) {
+        <option [value]="opt.value" [selected]="opt.value === value">{{ opt.label | localize }}</option>
+      }
+    </select>
+  }
+
+  @case ('link') {
+    <div class="fe-link">
+      <select
+        class="adm-select"
+        [value]="isCustomLink ? '__custom__' : value"
+        (change)="setLink($any($event.target).value)"
+      >
+        @for (opt of linkOptions; track opt.value) {
+          <option [value]="opt.value" [selected]="opt.value === value">{{ opt.label }}</option>
+        }
+        <option value="__custom__" [selected]="isCustomLink">{{ t.fields.customLink | localize }}</option>
+      </select>
+      @if (isCustomLink) {
+        <input
+          class="adm-input"
+          placeholder="https://example.com"
+          [value]="value || ''"
+          (input)="setString($any($event.target).value)"
+        />
+      }
+    </div>
+  }
+
+  @default {
+    @if (isLong(fieldKey)) {
+      <textarea class="adm-textarea" [value]="value || ''" (input)="setString($any($event.target).value)"></textarea>
+    } @else {
+      <input class="adm-input" [value]="value || ''" (input)="setString($any($event.target).value)" />
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<a class="ape__back" [routerLink]="link('/admin/projects')">← {{ t.projects.back | localize }}</a>
+
+@if (draft(); as d) {
+  <header class="ape__head">
+    <div>
+      <h1>{{ isNew() ? (t.projects.newTitle | localize) : (d.title | localize) }}</h1>
+      @if (isNew()) {
+        <p class="ape__hint">{{ t.projects.createHint | localize }}</p>
+      } @else {
+        <a class="ape__live" [href]="link('/realisations/' + slug())" target="_blank" rel="noopener">{{ t.projects.viewLive | localize }} ↗</a>
+      }
+    </div>
+    <div class="ape__actions">
+      @if (!isNew()) {
+        <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" (click)="remove()">{{ t.common.delete | localize }}</button>
+      }
+      <button type="button" class="adm-btn adm-btn--crimson" (click)="save()" [disabled]="saving() || (!dirty() && !isNew())">
+        {{ (saving() ? t.common.saving : isNew() ? t.projects.create : t.common.save) | localize }}
+      </button>
+    </div>
+  </header>
+
+  @if (message(); as m) {
+    <p class="adm-toast" [class.adm-toast--error]="m.error" role="status">{{ m.text | localize }}</p>
+  }
+
+  <div class="ape__layout">
+    <div class="adm-card ape__form">
+      <app-field-editor [value]="d" path="project" (valueChange)="onChange($event)" />
+    </div>
+    <aside class="ape__preview">
+      @if (preview(); as p) {
+        <app-project-card [project]="p" [large]="true" />
+      }
+    </aside>
+  </div>
+} @else {
+  <p class="ape__hint">{{ t.common.loading | localize }}</p>
+}

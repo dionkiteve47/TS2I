@@ -1,0 +1,7 @@
+@if (page(); as p) {
+  <app-section-renderer [sections]="p.sections" />
+} @else if (notFound()) {
+  <app-not-found />
+} @else {
+  <div class="page-loading"><span class="spinner"></span></div>
+}

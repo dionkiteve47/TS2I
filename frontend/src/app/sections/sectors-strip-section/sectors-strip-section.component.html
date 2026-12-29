@@ -1,0 +1,13 @@
+<section class="sec sec--paper sectors">
+  <div class="container--wide">
+    <h2 class="sectors__title">{{ content().title | localize }}</h2>
+    <ul class="sectors__grid">
+      @for (item of content().items; track $index) {
+        <li class="sectors__cell">
+          <ui-icon [name]="item.icon || 'factory'" [size]="34" />
+          <span>{{ item.name | localize }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

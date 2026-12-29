@@ -1,0 +1,51 @@
+@if (projects() === null || visible().length || withFilters()) {
+  <section class="sec sec--white">
+    <div class="container--wide">
+      @if (content().title | localize) {
+        <header class="sec-head">
+          <h2>{{ content().title | localize }}</h2>
+          @if (content().intro | localize) {
+            <p>{{ content().intro | localize }}</p>
+          }
+        </header>
+      }
+
+      @if (withFilters() && tabs().length > 1) {
+        <div class="filters" role="group" [attr.aria-label]="filterLabel | localize">
+          <button type="button" class="filters__btn" [class.is-active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">
+            {{ allLabel | localize }}
+          </button>
+          @for (tab of tabs(); track tab.value) {
+            <button
+              type="button"
+              class="filters__btn"
+              [class.is-active]="filter() === tab.value"
+              [attr.aria-pressed]="filter() === tab.value"
+              (click)="filter.set(tab.value)"
+            >{{ tab.label | localize }}</button>
+          }
+        </div>
+      }
+
+      @if (projects() === null) {
+        <div class="grid grid--skeleton" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      } @else if (visible().length) {
+        <div class="grid" [class.grid--feature]="feature()">
+          @for (p of visible(); track p.id; let first = $first) {
+            <app-project-card [project]="p" [large]="feature() && first" [row]="!feature()" />
+          }
+        </div>
+      } @else {
+        <p class="empty">{{ empty | localize }}</p>
+      }
+
+      @if (content().ctaHref) {
+        <div class="more">
+          <ui-button [href]="content().ctaHref" variant="ghost" icon="arrow-right">{{ content().ctaLabel | localize }}</ui-button>
+        </div>
+      }
+    </div>
+  </section>
+}

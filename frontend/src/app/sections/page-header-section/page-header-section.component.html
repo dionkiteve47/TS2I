@@ -1,0 +1,27 @@
+<section class="ph sec--blueprint on-dark" [class.ph--image]="!!content().image">
+  <div class="ph__inner">
+    <div class="ph__copy">
+      <nav class="ph__crumbs" [attr.aria-label]="crumbs | localize">
+        <a [routerLink]="lang.link('/')">{{ home | localize }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ content().title | localize }}</span>
+      </nav>
+      <h1 class="ph__title">{{ content().title | localize }}</h1>
+      @if (content().intro) {
+        <p class="ph__intro">{{ content().intro | localize }}</p>
+      }
+    </div>
+    @if (content().image) {
+      <div class="ph__frame">
+        <img
+          [src]="content().image | mediaUrl"
+          [attr.srcset]="content().image | srcset"
+          sizes="(min-width: 1024px) 45vw, 100vw"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    }
+  </div>
+</section>

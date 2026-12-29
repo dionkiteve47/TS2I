@@ -1,0 +1,139 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.qf {
+  display: grid;
+  gap: var(--sp-5);
+
+  // Phones: still one column (easier to fill in than two), tighter between fields.
+  @include down($bp-md) {
+    gap: var(--sp-4);
+  }
+}
+
+.qf__title {
+  @include display(110%, 760);
+  font-size: var(--fs-h3);
+}
+
+.qf__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+
+  @include down($bp-md) {
+    gap: var(--sp-4);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.qf__field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.qf__label {
+  @include label;
+  font-size: 0.85rem;
+  color: var(--c-ink);
+
+  em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--c-ink-soft);
+  }
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 0.9rem;
+  background: var(--c-white);
+  border: 1px solid var(--line-paper-strong);
+  border-bottom: 2px solid var(--c-ink);
+  border-radius: 0;
+  color: var(--c-ink);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+
+  &:focus {
+    outline: none;
+    border-color: var(--c-cyan);
+    box-shadow: 0 0 0 3px rgba(44, 157, 214, 0.2);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--c-danger);
+  }
+}
+
+textarea {
+  resize: vertical;
+  min-height: 140px;
+
+  @include down($bp-md) {
+    min-height: 112px;
+  }
+}
+
+.qf__hint {
+  font-size: var(--fs-small);
+  color: var(--c-ink-soft);
+}
+
+.qf__err {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--c-danger);
+}
+
+.qf__fail {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: var(--sp-3) var(--sp-4);
+  background: rgba(194, 65, 45, 0.08);
+  color: var(--c-danger);
+  font-weight: 600;
+}
+
+.qf__done {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+  padding: var(--sp-6);
+  background: var(--c-white);
+  border: 1px solid var(--line-paper-strong);
+  border-top: 3px solid var(--c-ok);
+
+  ui-icon {
+    color: var(--c-ok);
+  }
+
+  h3 {
+    @include display(110%, 760);
+    font-size: var(--fs-h3);
+  }
+
+  p {
+    color: var(--c-ink-soft);
+    max-width: 52ch;
+  }
+}
+
+.qf__again {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--c-steel);
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}

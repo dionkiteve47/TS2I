@@ -1,0 +1,39 @@
+<div class="sp">
+  <div class="sp__bar">
+    <span class="adm-label sp__title">{{ labels().title }}</span>
+
+    <div class="sp__langs">
+      @for (l of locales; track l) {
+        <button
+          type="button"
+          class="sp__lang"
+          [class.is-active]="locale() === l"
+          (click)="setLocale(l)"
+        >
+          {{ l }}
+        </button>
+      }
+    </div>
+
+    <div class="sp__zoom">
+      <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="zoomOut()" [title]="labels().zoomOut">−</button>
+      <span class="sp__zoom-val">{{ (zoom() * 100).toFixed(0) }}%</span>
+      <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="zoomIn()" [title]="labels().zoomIn">+</button>
+      @if (!isFitted()) {
+        <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="fitToWidth()">{{ labels().fit }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="sp__frame" #frame>
+    <!-- Rendered at desktop width, then scaled: what you see matches the live site. -->
+    <div
+      class="sp__stage"
+      [style.width.px]="stageWidth"
+      [style.zoom]="zoom()"
+      [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'"
+    >
+      <app-section-renderer [sections]="sections()" />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,67 @@
+<header class="hdr" [class.is-solid]="solid() || menuOpen()" [class.is-open]="menuOpen()">
+  <div class="hdr__bar container--wide">
+    <a class="hdr__brand" [routerLink]="lang.link('/')" [attr.aria-label]="t.home | localize">
+      <ui-brand-mark class="hdr__mark" tone="dark" />
+      <span class="hdr__word">
+        <span class="hdr__name">{{ identity()?.shortName || 'TS2I' }}</span>
+        <span class="hdr__legal">{{ identity()?.legalName }}</span>
+      </span>
+    </a>
+
+    <nav class="hdr__nav" [attr.aria-label]="t.nav | localize">
+      @for (item of nav(); track item.path) {
+        <a
+          class="hdr__link"
+          [routerLink]="lang.link(item.path)"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: exact(item.path) }"
+        >{{ item.label | localize }}</a>
+      }
+    </nav>
+
+    <div class="hdr__tools">
+      @if (lang.multilingual()) {
+        <app-language-switcher class="hdr__langs" />
+      }
+      @if (ctaLabel()) {
+        <ui-button class="hdr__cta" [href]="ctaHref()" size="sm" icon="arrow-right">{{ ctaLabel() | localize }}</ui-button>
+      }
+      <button
+        type="button"
+        class="hdr__burger"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="site-drawer"
+        [attr.aria-label]="(menuOpen() ? t.close : t.open) | localize"
+        (click)="toggleMenu()"
+      >
+        <ui-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="24" />
+      </button>
+    </div>
+  </div>
+
+  <div id="site-drawer" class="drawer" [class.is-open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+    <nav class="drawer__nav" [attr.aria-label]="t.nav | localize">
+      @for (item of nav(); track item.path; let i = $index) {
+        <a
+          class="drawer__link"
+          [routerLink]="lang.link(item.path)"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: exact(item.path) }"
+        >{{ item.label | localize }}</a>
+      }
+    </nav>
+    <div class="drawer__foot">
+      @if (ctaLabel()) {
+        <ui-button [href]="ctaHref()" [block]="true" icon="arrow-right">{{ ctaLabel() | localize }}</ui-button>
+      }
+      @if (phone()) {
+        <a class="drawer__phone" [href]="phoneHref()">
+          <ui-icon name="phone" [size]="18" /><span dir="ltr">{{ phone() }}</span>
+        </a>
+      }
+      @if (lang.multilingual()) {
+        <app-language-switcher [block]="true" />
+      }
+    </div>
+  </div>
+</header>

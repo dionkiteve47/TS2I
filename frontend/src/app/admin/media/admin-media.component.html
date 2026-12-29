@@ -1,0 +1,47 @@
+<header class="am__head">
+  <div>
+    <h1>{{ t.media.title | localize }}</h1>
+    <p class="am__sub">{{ t.media.subtitle | localize }}</p>
+  </div>
+  <label class="adm-btn adm-btn--crimson am__upload">
+    {{ (uploading() ? t.media.uploading : t.media.upload) | localize }}
+    <input type="file" accept="image/*,video/*" hidden (change)="onFile($event)" [disabled]="uploading()" />
+  </label>
+</header>
+
+@if (loading()) {
+  <p class="am__loading">{{ t.common.loading | localize }}</p>
+} @else if (!media().length) {
+  <div class="adm-card am__empty">
+    <p>{{ t.media.empty | localize }}</p>
+  </div>
+} @else {
+  <div class="am__grid">
+    @for (asset of media(); track asset.id) {
+      <figure class="adm-card am__item">
+        <div class="am__thumb">
+          @if (asset.mime.startsWith('image/')) {
+            <img [src]="asset.path | mediaUrl" [alt]="asset.filename" loading="lazy" />
+          } @else {
+            <span class="am__file">{{ asset.mime }}</span>
+          }
+        </div>
+        <figcaption class="am__meta">
+          <code class="am__path">{{ asset.path }}</code>
+          <div class="am__actions">
+            <button class="adm-btn adm-btn--ghost adm-btn--sm" (click)="copy(asset.path)">
+              {{ t.media.copyPath | localize }}
+            </button>
+            <button class="adm-btn adm-btn--danger adm-btn--sm" (click)="remove(asset)">
+              {{ t.common.delete | localize }}
+            </button>
+          </div>
+        </figcaption>
+      </figure>
+    }
+  </div>
+}
+
+@if (toast(); as msg) {
+  <div class="adm-toast">{{ msg }}</div>
+}

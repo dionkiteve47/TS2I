@@ -1,0 +1,245 @@
+@use 'mixins' as *;
+
+$arrow: 9px;
+// Six steps side by side need ~190px each.
+$bp-chain: $bp-xl;
+
+// The chain runs horizontally on desktop (all six steps side by side) and on
+// phones (a swipe rail, the next step peeking in — stacked, the six steps
+// were ~1200px of scroll). Tablets get the vertical chain.
+@mixin horizontal {
+  @media (min-width: $bp-chain), (max-width: ($bp-md - 1px)) {
+    @content;
+  }
+}
+
+@mixin vertical {
+  @media (min-width: $bp-md) and (max-width: ($bp-chain - 1px)) {
+    @content;
+  }
+}
+
+.chain {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0;
+
+  @include up($bp-chain) {
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  }
+
+  @include down($bp-md) {
+    @include swipe-rail;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+  }
+}
+
+.chain__step {
+  position: relative;
+  padding-bottom: var(--sp-6);
+
+  // Tablets: vertical chain, title and text side by side so the width works.
+  @include vertical {
+    padding-inline-start: 3.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: var(--sp-6);
+    align-items: baseline;
+  }
+
+  @include horizontal {
+    padding-inline-end: var(--sp-5);
+  }
+
+  @include down($bp-md) {
+    padding-bottom: var(--sp-1);
+  }
+}
+
+// ── The dimension: extension line, arrowed line, number in a knockout ──
+.chain__dim {
+  position: relative;
+
+  @include horizontal {
+    height: 44px;
+    margin-bottom: var(--sp-5);
+    margin-inline-end: calc(var(--sp-5) * -1); // segments touch: one continuous chain
+
+    // dimension line
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      inset-inline: 0;
+      height: 1px;
+      background: var(--c-cyan-hi);
+    }
+
+    // extension line at the start of each segment
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0;
+      bottom: -14px;
+      width: 1px;
+      background: var(--line-blue-strong);
+    }
+  }
+
+  @include vertical {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2.5rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 1.25rem;
+      inset-block: 0;
+      width: 1px;
+      background: var(--c-cyan-hi);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0.4rem;
+      width: 1.7rem;
+      height: 1px;
+      background: var(--line-blue-strong);
+    }
+  }
+}
+
+// Closing extension line after the last step.
+.chain__step.is-last .chain__dim {
+  @include horizontal {
+    margin-inline-end: 0;
+  }
+}
+
+.chain__end {
+  position: absolute;
+  background: var(--line-blue-strong);
+
+  @include horizontal {
+    inset-inline-end: 0;
+    top: 0;
+    bottom: -14px;
+    width: 1px;
+  }
+
+  @include vertical {
+    bottom: 0;
+    inset-inline-start: 0.4rem;
+    width: 1.7rem;
+    height: 1px;
+  }
+}
+
+.chain__arw {
+  position: absolute;
+  width: $arrow;
+  height: $arrow;
+  background: var(--c-cyan-hi);
+
+  @include horizontal {
+    top: calc(50% - #{$arrow * 0.5});
+  }
+}
+
+@include horizontal {
+  .chain__arw--s {
+    inset-inline-start: 1px;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  .chain__arw--e {
+    inset-inline-end: 0;
+    clip-path: polygon(100% 50%, 0 0, 0 100%);
+  }
+
+  :host-context([dir='rtl']) {
+    .chain__arw--s {
+      clip-path: polygon(100% 50%, 0 0, 0 100%);
+    }
+
+    .chain__arw--e {
+      clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    }
+  }
+}
+
+@include vertical {
+  .chain__arw {
+    inset-inline-start: calc(1.25rem - #{$arrow * 0.5} + 0.5px);
+  }
+
+  .chain__arw--s {
+    top: 1px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .chain__arw--e {
+    bottom: 0;
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+  }
+}
+
+.chain__num {
+  position: absolute;
+  @include label;
+  font-size: 0.85rem;
+  color: var(--c-white);
+  background: var(--c-blueprint);
+  font-variant-numeric: tabular-nums;
+
+  @include horizontal {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.15rem 0.6rem;
+  }
+
+  @include vertical {
+    top: 1.1rem;
+    inset-inline-start: 1.25rem;
+    transform: translateX(-50%);
+    padding: 0.35rem 0.1rem;
+
+    :host-context([dir='rtl']) & {
+      transform: translateX(50%);
+    }
+  }
+}
+
+.chain__title {
+  @include display(110%, 700);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+  color: var(--c-white);
+  margin-bottom: var(--sp-2);
+
+  @include vertical {
+    padding-top: 1rem;
+  }
+}
+
+.chain__text {
+  color: var(--text-on-dark-muted);
+  max-width: 34ch;
+
+  @include vertical {
+    max-width: 60ch;
+  }
+
+  @include down($bp-md) {
+    font-size: var(--fs-small);
+    line-height: 1.55;
+  }
+}

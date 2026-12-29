@@ -1,0 +1,97 @@
+.ape__back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--c-crimson);
+  text-decoration: none;
+}
+
+.ape__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    font-size: 1.5rem;
+    max-width: 40ch;
+  }
+}
+
+.ape__hint {
+  color: var(--adm-muted);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+  max-width: 60ch;
+}
+
+.ape__live {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.88rem;
+  color: var(--c-crimson);
+}
+
+// Touch: 44px-tall hit areas for the two small text links, layout unchanged.
+@media (pointer: coarse) {
+  .ape__back {
+    padding-block: 0.7rem;
+    margin-block: -0.7rem 0.3rem;
+  }
+  .ape__live {
+    padding-block: 0.7rem;
+    margin-block: -0.4rem -0.7rem;
+  }
+}
+
+.ape__actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  // Phones: a save bar pinned under the thumb — the form is several screens long.
+  @media (max-width: 767px) {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 45;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid var(--adm-border);
+    box-shadow: 0 -8px 24px rgba(14, 20, 64, 0.08);
+
+    .adm-btn--crimson {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+}
+
+.ape__layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+
+  // Room for the pinned save bar.
+  @media (max-width: 767px) {
+    padding-bottom: 5rem;
+  }
+
+  @media (min-width: 1100px) {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 1.3fr);
+  }
+}
+
+.ape__form {
+  padding: 1.25rem;
+}
+
+.ape__preview {
+  @media (min-width: 1100px) {
+    position: sticky;
+    top: 1rem;
+  }
+}

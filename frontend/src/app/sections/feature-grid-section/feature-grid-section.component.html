@@ -1,0 +1,21 @@
+<section class="sec sec--white">
+  <div class="container--wide">
+    <header class="sec-head">
+      <h2>{{ content().title | localize }}</h2>
+      @if (content().intro | localize) {
+        <p>{{ content().intro | localize }}</p>
+      }
+    </header>
+    <ul class="fg">
+      @for (item of content().items; track $index) {
+        <li class="fg__item">
+          <ui-icon class="fg__icon" [name]="item.icon || 'check'" [size]="30" />
+          <div>
+            <h3 class="fg__title">{{ item.title | localize }}</h3>
+            <p class="fg__text">{{ item.text | localize }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+
+.fe-loc {
+  display: grid;
+  gap: 0.4rem;
+}
+.fe-loc__lang {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.fe-loc__code {
+  flex-shrink: 0;
+  width: 26px;
+  padding-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--adm-muted, #6a7488);
+}
+
+.fe-obj {
+  display: grid;
+  gap: 0.75rem;
+}
+.fe-obj__field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fe-arr {
+  display: grid;
+  gap: 0.6rem;
+}
+.fe-arr__item {
+  border: 1px solid var(--adm-border, #e2e7f0);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: #fafbfd;
+}
+.fe-arr__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.fe-arr__idx {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--adm-muted, #6a7488);
+}
+.fe-arr__ctl {
+  display: flex;
+  gap: 0.3rem;
+}
+.fe-arr__add {
+  justify-self: start;
+}
+
+.fe-bool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+
+  // Touch: the whole label is the target.
+  @media (pointer: coarse) {
+    min-height: 44px;
+    padding-inline-end: 0.75rem;
+  }
+}
+.fe-bool input {
+  width: 18px;
+  height: 18px;
+}
+
+// Icon picker — a swatch grid, so editors never type an icon name.
+.fe-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.fe-icons__btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--adm-border, #e2e7f0);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--adm-muted, #6a7488);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--c-navy);
+    color: var(--c-navy);
+  }
+  &.is-active {
+    border-color: var(--c-navy);
+    background: var(--c-navy);
+    color: #fff;
+  }
+}
+
+.fe-link {
+  display: grid;
+  gap: 0.4rem;
+}
+

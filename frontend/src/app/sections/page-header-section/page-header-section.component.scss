@@ -1,0 +1,113 @@
+@use 'mixins' as *;
+
+.ph {
+  @include blueprint-ground;
+  padding-top: calc(var(--header-h) + clamp(2.5rem, 6vh, 5rem));
+  padding-bottom: clamp(3rem, 7vh, 5.5rem);
+
+  @include down($bp-md) {
+    position: relative;
+    isolation: isolate;
+    padding-top: calc(var(--header-h) + var(--sp-5));
+    padding-bottom: var(--sp-6);
+  }
+}
+
+.ph__inner {
+  @include container(var(--container-wide));
+  display: grid;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: end;
+
+  .ph--image & {
+    @include up($bp-lg) {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+  }
+}
+
+.ph__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  @include label;
+  color: var(--text-on-dark-muted);
+  margin-bottom: var(--sp-5);
+
+  @include down($bp-md) {
+    margin-bottom: var(--sp-3);
+  }
+
+  a {
+    color: var(--c-cyan-hi);
+    text-decoration: none;
+    @include touch-pad;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.ph__title {
+  @include display(var(--wdth-display), 800);
+  font-size: var(--fs-h1);
+  color: var(--c-white);
+  max-width: 16ch;
+}
+
+.ph__intro {
+  margin-top: var(--sp-5);
+  font-size: var(--fs-lead);
+  color: var(--text-on-dark-muted);
+  max-width: 52ch;
+
+  @include down($bp-md) {
+    margin-top: var(--sp-3);
+  }
+}
+
+.ph__frame {
+  @include crop-marks(var(--line-blue-strong));
+  aspect-ratio: 4 / 3;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    // A cool cast pulls stock photography into the blueprint palette.
+    filter: saturate(0.85) contrast(1.05);
+  }
+
+  @include down($bp-lg) {
+    aspect-ratio: 16 / 9;
+  }
+
+  // Phones: the photo goes behind the title as a tinted ground instead of a
+  // ~240px block under it — the page's content starts on the first screen.
+  @include down($bp-md) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    aspect-ratio: auto;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    img {
+      opacity: 0.2;
+      filter: grayscale(1) contrast(1.1);
+      mix-blend-mode: luminosity;
+      // Fades out toward the start side, where the title sits.
+      mask-image: linear-gradient(to left, #000 15%, transparent 95%);
+
+      :host-context([dir='rtl']) & {
+        mask-image: linear-gradient(to right, #000 15%, transparent 95%);
+      }
+    }
+  }
+}

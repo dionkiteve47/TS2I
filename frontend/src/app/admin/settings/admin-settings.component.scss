@@ -1,0 +1,93 @@
+.as__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.as__head h1 {
+  font-size: 1.6rem;
+}
+.as__sub {
+  color: var(--adm-muted);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.as__loading {
+  color: var(--adm-muted);
+}
+
+.as__list {
+  display: grid;
+  gap: 1rem;
+}
+.as__block {
+  padding: 1.1rem;
+}
+.as__block-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+/* Collapsed rows are just a header; the gap only earns its space when open. */
+.as__block.is-open .as__block-head {
+  margin-bottom: 1rem;
+}
+
+/* The whole title block is the toggle target — a big, obvious hit area. */
+.as__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: start;
+  color: inherit;
+}
+.as__toggle-text {
+  display: block;
+  min-width: 0;
+}
+.as__block-head h2 {
+  font-size: 1.05rem;
+  text-transform: capitalize;
+}
+.as__toggle:hover h2 {
+  color: var(--c-navy);
+}
+.as__toggle:focus-visible {
+  outline: 2px solid var(--c-navy);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.as__chevron {
+  flex: none;
+  margin-block-start: 0.1rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--adm-muted);
+  /* Points along the reading direction when closed, down when open. */
+  transform: rotate(0deg);
+  transition: transform var(--dur) var(--ease);
+}
+[dir='rtl'] .as__chevron {
+  transform: rotate(180deg);
+}
+.as__chevron.is-open,
+[dir='rtl'] .as__chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.as__desc {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--adm-muted);
+  margin-top: 0.2rem;
+  max-width: 60ch;
+}

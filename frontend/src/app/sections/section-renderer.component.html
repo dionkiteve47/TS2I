@@ -1,0 +1,17 @@
+@for (section of sections(); track section.id) {
+  @switch (section.type) {
+    @case ('hero') { <app-hero-section [content]="section.content" /> }
+    @case ('pageHeader') { <app-page-header-section [content]="section.content" /> }
+    @case ('serviceSelector') { <app-service-selector-section [content]="section.content" /> }
+    @case ('processChain') { <app-process-chain-section [content]="section.content" /> }
+    @case ('projectsShowcase') { <app-projects-showcase-section [content]="section.content" /> }
+    @case ('materialsTable') { <app-materials-table-section [content]="section.content" /> }
+    @case ('splitFeature') { <app-split-feature-section [content]="section.content" /> }
+    @case ('featureGrid') { <app-feature-grid-section [content]="section.content" /> }
+    @case ('sectorsStrip') { <app-sectors-strip-section [content]="section.content" /> }
+    @case ('galleryGrid') { <app-gallery-grid-section [content]="section.content" /> }
+    @case ('faq') { <app-faq-section [content]="section.content" /> }
+    @case ('ctaBanner') { <app-cta-banner-section [content]="section.content" /> }
+    @case ('contactBlock') { <app-contact-block-section [content]="section.content" /> }
+  }
+}

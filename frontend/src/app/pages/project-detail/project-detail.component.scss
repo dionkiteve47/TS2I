@@ -1,0 +1,306 @@
+@use 'mixins' as *;
+
+.pd__head {
+  @include blueprint-ground;
+  padding-top: calc(var(--header-h) + clamp(2.5rem, 6vh, 4.5rem));
+  padding-bottom: clamp(6rem, 12vh, 9rem);
+
+  @include down($bp-md) {
+    padding-top: calc(var(--header-h) + var(--sp-5));
+    padding-bottom: 5rem;
+  }
+}
+
+.pd__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  @include label;
+  color: var(--text-on-dark-muted);
+  margin-bottom: var(--sp-6);
+
+  @include down($bp-md) {
+    margin-bottom: var(--sp-3);
+  }
+
+  a {
+    color: var(--c-cyan-hi);
+    text-decoration: none;
+    @include touch-pad;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.pd__tags {
+  display: inline-flex;
+  border: 1px solid var(--line-blue-strong);
+  @include label;
+  margin-bottom: var(--sp-5);
+
+  @include down($bp-md) {
+    margin-bottom: var(--sp-3);
+  }
+
+  span {
+    padding: 0.4rem 0.8rem;
+  }
+
+  span + span {
+    border-inline-start: 1px solid var(--line-blue-strong);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pd__title {
+  @include display(var(--wdth-display), 800);
+  font-size: var(--fs-h1);
+  max-width: 20ch;
+  color: var(--c-white);
+}
+
+.pd__lead {
+  margin-top: var(--sp-5);
+
+  @include down($bp-md) {
+    margin-top: var(--sp-3);
+  }
+
+  font-size: var(--fs-lead);
+  color: var(--text-on-dark-muted);
+  max-width: 60ch;
+}
+
+// The cover overlaps the blueprint band like a print laid on the drawing.
+.pd__cover {
+  @include container(var(--container-wide));
+  margin-top: clamp(-6rem, -10vh, -4rem);
+
+  @include down($bp-md) {
+    margin-top: -3.5rem;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+
+    @include down($bp-md) {
+      aspect-ratio: 3 / 2;
+    }
+  }
+}
+
+.pd__body {
+  display: grid;
+  gap: var(--sp-8);
+  padding-block: var(--section-py);
+
+  @include down($bp-md) {
+    gap: var(--sp-6);
+  }
+
+  @include up($bp-lg) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+}
+
+.pd__story {
+  display: grid;
+  gap: var(--sp-7);
+
+  @include down($bp-md) {
+    gap: var(--sp-5);
+  }
+
+  h2 {
+    @include display(var(--wdth-display), 760);
+    font-size: var(--fs-h2);
+    margin-bottom: var(--sp-4);
+
+    @include down($bp-md) {
+      margin-bottom: var(--sp-2);
+    }
+  }
+
+  p {
+    font-size: var(--fs-lead);
+    max-width: 62ch;
+    color: var(--c-ink);
+  }
+}
+
+.pd__aside {
+  @include up($bp-lg) {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+}
+
+.pd__sheet-title {
+  @include label;
+  font-size: 0.85rem;
+  color: var(--c-ink-soft);
+  font-family: var(--font-sans);
+  margin-bottom: var(--sp-3);
+}
+
+// The project's title block.
+.pd__sheet {
+  border: 1.5px solid var(--c-ink);
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 3fr;
+    border-bottom: 1px solid var(--line-paper-strong);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+  }
+
+  dt {
+    @include label;
+    color: var(--c-ink-soft);
+    background: var(--c-paper);
+    border-inline-end: 1px solid var(--line-paper-strong);
+  }
+
+  dd {
+    font-weight: 650;
+  }
+}
+
+.pd__ask {
+  margin-top: var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+
+  p {
+    font-weight: 650;
+  }
+}
+
+.pd__gallery {
+  display: grid;
+  gap: var(--sp-5);
+  padding-bottom: var(--section-py);
+
+  // Phones: the photos in a swipe rail, not stacked full-width.
+  @include down($bp-md) {
+    @include swipe-rail;
+    // This element is itself the full-width container: no edge bleed needed.
+    margin-inline: 0;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: var(--sp-3);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  figcaption {
+    @include label;
+    margin-top: 0.5rem;
+    color: var(--c-ink-soft);
+  }
+}
+
+// ── Next project ──
+.pd__next {
+  @include blueprint-ground;
+  display: block;
+  text-decoration: none;
+  padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+
+  @include down($bp-md) {
+    padding-block: var(--sp-6);
+  }
+
+  @media (hover: hover) {
+    &:hover .pd__next-arrow {
+      transform: translateX(6px);
+    }
+
+    &:hover img {
+      transform: scale(1.03);
+    }
+  }
+}
+
+.pd__next-inner {
+  display: grid;
+  gap: var(--sp-5);
+  align-items: center;
+
+  // Phones: the arrow beside the title, not on a row of its own.
+  @include down($bp-md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-4);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  img {
+    width: 220px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+
+    @include down($bp-md) {
+      display: none;
+    }
+  }
+}
+
+.pd__next-label {
+  display: block;
+  @include label;
+  color: var(--c-cyan-hi);
+}
+
+.pd__next-title {
+  display: block;
+  @include display(var(--wdth-display), 780);
+  font-size: var(--fs-h2);
+  margin-block: 0.4rem;
+  max-width: 24ch;
+}
+
+.pd__next-cat {
+  color: var(--text-on-dark-muted);
+}
+
+.pd__next-arrow {
+  color: var(--c-cyan);
+  transition: transform var(--dur) var(--ease);
+
+  :host-context([dir='rtl']) & {
+    transform: scaleX(-1);
+  }
+}

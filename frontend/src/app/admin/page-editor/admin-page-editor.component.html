@@ -1,0 +1,177 @@
+@if (loading()) {
+  <p class="pe__loading">{{ t.common.loading | localize }}</p>
+} @else {
+  @if (page(); as p) {
+    <header class="pe__head">
+      <div class="pe__head-main">
+        <a class="pe__back" [routerLink]="lang.link('/admin/pages')">
+          {{ backArrow() }} {{ t.editor.allPages | localize }}
+        </a>
+        <h1>{{ p.title | localize }}</h1>
+        <p class="pe__slug">/{{ p.slug }}</p>
+      </div>
+      <a class="adm-btn adm-btn--ghost adm-btn--sm" [routerLink]="lang.link('/' + (p.slug === 'home' ? '' : p.slug))" target="_blank">
+        {{ t.editor.viewLivePage | localize }} ↗
+      </a>
+    </header>
+
+    <!-- Page title + SEO — collapsed like a section: rarely edited, and it is
+         not what an editor came here for. -->
+    <section class="adm-card pe__block" [class.is-open]="metaOpen()">
+      <button type="button" class="pe__row" (click)="metaOpen.set(!metaOpen())" [attr.aria-expanded]="metaOpen()">
+        <span class="pe__chev" aria-hidden="true">›</span>
+        <span class="pe__row-text">
+          <span class="pe__row-title">{{ t.editor.pageDetails | localize }}</span>
+        </span>
+      </button>
+      @if (metaOpen()) {
+        <div class="pe__block-body">
+          @if (meta(); as m) {
+            <app-field-editor [value]="m" (valueChange)="onMeta($event)" />
+          }
+          <div class="pe__actions">
+            <button class="adm-btn adm-btn--sm" (click)="saveMeta()" [disabled]="busy() === 'meta'">
+              {{ (busy() === 'meta' ? t.common.saving : t.editor.saveDetails) | localize }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Sections -->
+    <div class="pe__sections">
+      <div class="pe__sections-head">
+        <div>
+          <h2 class="pe__sections-title">{{ t.editor.sections | localize }} ({{ p.sections.length }})</h2>
+          @if (p.sections.length) {
+            <p class="pe__sections-hint">{{ t.editor.expandHint | localize }}</p>
+          }
+        </div>
+        <button class="adm-btn adm-btn--crimson adm-btn--sm" (click)="adding.set(!adding())">
+          {{ (adding() ? t.common.close : t.editor.addSection) | localize }}
+        </button>
+      </div>
+
+      <!-- Add section: visual picker -->
+      @if (adding()) {
+        <section class="adm-card pe__add">
+          <h3>{{ t.editor.chooseLayout | localize }}</h3>
+          <p class="pe__add-hint">{{ t.editor.addHint | localize }}</p>
+          <app-section-picker (pick)="addSection($event)" />
+        </section>
+      }
+
+      @for (section of p.sections; track section.id; let i = $index) {
+        <section
+          class="adm-card pe__section"
+          [class.is-hidden]="!section.isVisible"
+          [class.is-open]="isOpen(section)"
+        >
+          <!-- Collapsed row: the whole thing is the toggle. Everything else in
+               the card only exists while this section is the open one. -->
+          <div class="pe__row-wrap">
+            <button
+              type="button"
+              class="pe__row"
+              (click)="toggleOpen(section)"
+              [attr.aria-expanded]="isOpen(section)"
+            >
+              <span class="pe__chev" aria-hidden="true">›</span>
+              <span class="pe__num" aria-hidden="true">{{ i + 1 }}</span>
+              <span class="pe__row-text">
+                <span class="pe__row-title">
+                  <span class="pe__row-name">{{ sectionLabel(section.type) | localize }}</span>
+                  @if (isDirty(section)) {
+                    <span class="pe__dot" [title]="t.editor.unsaved | localize"></span>
+                  }
+                  @if (!section.isVisible) {
+                    <span class="adm-badge adm-badge--muted">{{ t.editor.hidden | localize }}</span>
+                  }
+                </span>
+                <span class="pe__row-sub">{{ preview(section) }}</span>
+              </span>
+            </button>
+
+            <!-- Reorder + overflow live outside the toggle so tapping them
+                 never expands the section. -->
+            <div class="pe__row-ctl">
+              <button
+                type="button"
+                class="pe__icon"
+                (click)="move(i, -1)"
+                [disabled]="i === 0"
+                [title]="t.common.moveUp | localize"
+                [attr.aria-label]="t.common.moveUp | localize"
+              >↑</button>
+              <button
+                type="button"
+                class="pe__icon"
+                (click)="move(i, 1)"
+                [disabled]="i === p.sections.length - 1"
+                [title]="t.common.moveDown | localize"
+                [attr.aria-label]="t.common.moveDown | localize"
+              >↓</button>
+              <div class="pe__menu-wrap">
+                <button
+                  type="button"
+                  class="pe__icon"
+                  (click)="toggleMenu(section, $event)"
+                  [title]="t.editor.moreActions | localize"
+                  [attr.aria-label]="t.editor.moreActions | localize"
+                  [attr.aria-expanded]="isMenuOpen(section)"
+                >⋯</button>
+                @if (isMenuOpen(section)) {
+                  <div class="pe__menu">
+                    <button type="button" class="pe__menu-item" (click)="toggleVisible(section)">
+                      {{ (section.isVisible ? t.editor.hide : t.editor.show) | localize }}
+                    </button>
+                    @if (isDirty(section)) {
+                      <button type="button" class="pe__menu-item" (click)="revertSection(section); closeMenu()">
+                        {{ t.editor.discard | localize }}
+                      </button>
+                    }
+                    <button type="button" class="pe__menu-item pe__menu-item--danger" (click)="remove(section)">
+                      {{ t.common.delete | localize }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (isOpen(section)) {
+            <div class="pe__section-body">
+              <!-- Live preview: the real section component, drawn with the
+                   current draft. Mounted only while open — one at a time. -->
+              <app-section-preview [type]="section.type" [content]="draft(section)" />
+
+              <details class="pe__fields">
+                <summary>{{ t.editor.editContent | localize }}</summary>
+                <div class="pe__fields-body">
+                  <app-field-editor [value]="draft(section)" (valueChange)="onContent(section.id, $event)" />
+                </div>
+              </details>
+
+              <div class="pe__actions">
+                <button class="adm-btn adm-btn--sm" (click)="saveSection(section)" [disabled]="busy() === section.id">
+                  {{ (busy() === section.id ? t.common.saving : t.common.save) | localize }}
+                </button>
+                <button class="adm-btn adm-btn--ghost adm-btn--sm" (click)="toggleOpen(section)">
+                  {{ t.editor.collapse | localize }}
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      @if (!p.sections.length) {
+        <p class="pe__empty">{{ t.editor.noSections | localize }}</p>
+      }
+    </div>
+  }
+}
+
+@if (toast(); as notice) {
+  <div class="adm-toast" [class.adm-toast--error]="notice.error">{{ notice.msg }}</div>
+}

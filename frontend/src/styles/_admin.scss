@@ -1,0 +1,175 @@
+// Admin CMS styling — utilitarian, clean, on-brand. Scoped under .admin-root.
+.admin-root {
+  --adm-bg: #f4f6fa;
+  --adm-surface: #ffffff;
+  --adm-border: #e2e7f0;
+  --adm-muted: #6a7488;
+  font-family: var(--font-sans);
+  color: var(--c-ink);
+  background: var(--adm-bg);
+  min-height: 100vh;
+}
+
+.admin-root a {
+  text-decoration: none;
+}
+
+.admin-root h1,
+.admin-root h2,
+.admin-root h3 {
+  font-family: var(--font-sans);
+  color: var(--c-navy-900);
+  letter-spacing: -0.01em;
+}
+
+.adm-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--c-navy);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.adm-btn:hover {
+  background: var(--c-navy-700);
+}
+.adm-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.adm-btn--crimson {
+  background: var(--c-crimson);
+}
+.adm-btn--crimson:hover {
+  background: var(--c-crimson-700);
+}
+.adm-btn--ghost {
+  background: transparent;
+  color: var(--c-navy);
+  border-color: var(--adm-border);
+}
+.adm-btn--ghost:hover {
+  background: #eef2f8;
+}
+.adm-btn--sm {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+}
+.adm-btn--danger {
+  background: transparent;
+  color: var(--c-crimson);
+  border-color: #f0cfd1;
+}
+.adm-btn--danger:hover {
+  background: #fdeeef;
+}
+
+.adm-input,
+.adm-textarea,
+.adm-select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--adm-border);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--c-ink);
+}
+.adm-input:focus,
+.adm-textarea:focus,
+.adm-select:focus {
+  outline: none;
+  border-color: var(--c-navy);
+  box-shadow: 0 0 0 3px rgba(30, 75, 140, 0.12);
+}
+.adm-textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.adm-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--adm-muted);
+  margin-bottom: 0.3rem;
+}
+
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #eef2f8;
+  color: var(--c-navy);
+}
+.adm-badge--new {
+  background: #fdeaea;
+  color: var(--c-crimson);
+}
+.adm-badge--muted {
+  background: #eef1f5;
+  color: var(--adm-muted);
+}
+
+.adm-toast {
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-end: 1.5rem;
+  z-index: 500;
+  padding: 0.8rem 1.2rem;
+  border-radius: 10px;
+  background: #1f9d55;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+}
+.adm-toast--error {
+  background: var(--c-crimson);
+}
+
+// ── Touch screens (editing from a phone or tablet) ──────────
+// 44px targets and 16px fields: iOS zooms the page into any smaller field.
+@media (pointer: coarse) {
+  .adm-btn,
+  .adm-btn--sm {
+    min-height: 44px;
+  }
+
+  .adm-input,
+  .adm-select {
+    min-height: 44px;
+  }
+
+  .adm-input,
+  .adm-textarea,
+  .adm-select {
+    font-size: 16px;
+  }
+}
+
+// Phones: the toast sits above the sticky save bar instead of under the thumb.
+@media (max-width: 767px) {
+  .adm-toast {
+    inset-inline: 1rem;
+    inset-block-end: calc(5.5rem + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+}

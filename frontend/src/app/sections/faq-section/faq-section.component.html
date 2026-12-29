@@ -1,0 +1,16 @@
+<section class="sec sec--paper">
+  <div class="faq container--wide">
+    <h2 class="faq__title">{{ content().title | localize }}</h2>
+    <div class="faq__list">
+      @for (item of content().items; track $index; let first = $first) {
+        <details class="faq__item" [attr.open]="first ? '' : null">
+          <summary class="faq__q">
+            <span>{{ item.q | localize }}</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <p class="faq__a">{{ item.a | localize }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>

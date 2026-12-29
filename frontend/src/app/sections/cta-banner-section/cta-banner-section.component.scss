@@ -1,0 +1,84 @@
+@use 'mixins' as *;
+
+.cta {
+  @include blueprint-ground;
+  position: relative;
+  padding-block: clamp(4rem, 2.5rem + 6vw, 7.5rem);
+  border-top: 1px solid var(--line-blue-strong);
+  overflow: hidden;
+
+  @include down($bp-md) {
+    padding-block: var(--sp-7);
+  }
+}
+
+.cta__inner {
+  display: grid;
+  gap: var(--sp-7);
+  align-items: center;
+
+  @include up($bp-lg) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+}
+
+.cta__title {
+  @include display(var(--wdth-display), 800);
+  font-size: var(--fs-h1);
+  color: var(--c-white);
+  max-width: 16ch;
+}
+
+.cta__text {
+  margin-top: var(--sp-5);
+  font-size: var(--fs-lead);
+  color: var(--text-on-dark-muted);
+  max-width: 50ch;
+
+  @include down($bp-md) {
+    margin-top: var(--sp-3);
+  }
+}
+
+.cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+
+  @include down($bp-md) {
+    margin-top: var(--sp-5);
+  }
+}
+
+.cta__pixels {
+  width: 100%;
+  max-width: 420px;
+  justify-self: end;
+
+  @include down($bp-lg) {
+    max-width: 260px;
+    justify-self: start;
+  }
+
+  // Phones: the pixel cluster would be ~200px of decoration below the buttons.
+  @include down($bp-md) {
+    display: none;
+  }
+
+  :host-context([dir='rtl']) & {
+    transform: scaleX(-1);
+  }
+}
+
+.px--c {
+  fill: var(--c-logo-cyan);
+}
+
+.px--s {
+  fill: var(--c-logo-steel);
+}
+
+.px--w {
+  fill: #e9edff;
+}

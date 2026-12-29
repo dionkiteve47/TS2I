@@ -1,0 +1,13 @@
+<div class="lang" [class.lang--block]="block()" role="group" aria-label="Langue / Language / اللغة">
+  @for (l of lang.available(); track l) {
+    <button
+      type="button"
+      class="lang__btn"
+      [class.is-active]="l === lang.current()"
+      [attr.aria-pressed]="l === lang.current()"
+      (click)="switchTo(l)"
+    >
+      {{ labels[l] }}
+    </button>
+  }
+</div>

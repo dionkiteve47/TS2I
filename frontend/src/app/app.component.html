@@ -1,0 +1,12 @@
+@if (!isAdmin()) {
+  <app-header />
+}
+
+<main>
+  <router-outlet />
+</main>
+
+@if (!isAdmin()) {
+  <app-footer />
+  <app-action-dock />
+}

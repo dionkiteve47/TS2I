@@ -1,0 +1,51 @@
+<section class="sec sec--white">
+  <div class="container--wide">
+    <header class="sec-head">
+      <h2>{{ content().title | localize }}</h2>
+      @if (content().intro | localize) {
+        <p>{{ content().intro | localize }}</p>
+      }
+    </header>
+
+    <table class="bom">
+      <thead>
+        <tr>
+          <th scope="col" class="bom__rep">{{ cols.item | localize }}</th>
+          <th scope="col" class="bom__mat">{{ cols.material | localize }}</th>
+          <th scope="col">{{ cols.cut | localize }}</th>
+          <th scope="col">{{ cols.engrave | localize }}</th>
+          <th scope="col">{{ cols.uses | localize }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of content().rows; track $index; let i = $index) {
+          <tr>
+            <td class="bom__rep">{{ pad(i) }}</td>
+            <th scope="row" class="bom__mat">
+              <span class="bom__matcell">
+                <span class="swatch" [attr.data-kind]="row.swatch || 'plastic'" aria-hidden="true"></span>
+                <span>{{ row.material | localize }}</span>
+              </span>
+            </th>
+            <td [attr.data-label]="cols.cut | localize" class="bom__cut">{{ row.cut | localize }}</td>
+            <td [attr.data-label]="cols.engrave | localize" class="bom__eng">{{ row.engrave | localize }}</td>
+            <td [attr.data-label]="cols.uses | localize" class="bom__uses">{{ row.uses | localize }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (content().note | localize) {
+      <p class="note">
+        <ui-icon name="warning" [size]="20" />
+        <span>{{ content().note | localize }}</span>
+      </p>
+    }
+
+    @if (content().ctaHref) {
+      <div class="more">
+        <ui-button [href]="content().ctaHref" variant="secondary" icon="arrow-right">{{ content().ctaLabel | localize }}</ui-button>
+      </div>
+    }
+  </div>
+</section>

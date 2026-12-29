@@ -1,0 +1,180 @@
+@use 'mixins' as *;
+
+.svc {
+  display: grid;
+  border-top: 1px solid var(--line-paper-strong);
+
+  @include up($bp-lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: var(--svc-rows, auto);
+    column-gap: clamp(2rem, 4vw, 5rem);
+    align-items: start;
+  }
+}
+
+.svc__tab {
+  grid-column: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: clamp(1.1rem, 0.8rem + 1vw, 1.6rem) var(--sp-4);
+  padding-inline-start: var(--sp-5);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-paper-strong);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+
+  // Cyan bar on the active trade.
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: -1px;
+    inset-inline-start: 0;
+    width: 3px;
+    background: var(--c-cyan);
+    transform: scaleY(0);
+    transition: transform 320ms var(--ease-out);
+  }
+
+  &:hover {
+    color: var(--c-ink);
+  }
+
+  &.is-active {
+    background: var(--c-white);
+    color: var(--c-ink);
+
+    &::before {
+      transform: scaleY(1);
+    }
+
+    .svc__icon {
+      color: var(--c-steel);
+    }
+
+    .svc__chev {
+      transform: rotate(45deg);
+    }
+  }
+
+  @include down($bp-lg) {
+    grid-row: auto !important;
+  }
+}
+
+.svc__icon {
+  color: var(--c-ink-soft);
+  transition: color var(--dur) var(--ease);
+}
+
+.svc__name {
+  @include display(112%, 720);
+  font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.6rem);
+  line-height: 1.15;
+}
+
+.svc__chev {
+  transition: transform 260ms var(--ease);
+
+  @include up($bp-lg) {
+    display: none;
+  }
+}
+
+.svc__panel {
+  grid-column: 1;
+  display: grid;
+  gap: var(--sp-5);
+  padding: var(--sp-5) 0 var(--sp-7);
+
+  @include down($bp-md) {
+    gap: var(--sp-4);
+    padding: var(--sp-3) 0 var(--sp-5);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include up($bp-lg) {
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    padding: 0;
+    animation: panel-in 420ms var(--ease-out);
+
+    @include reduce-motion {
+      animation: none;
+    }
+  }
+
+  @include down($bp-lg) {
+    grid-row: auto !important;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.svc__frame {
+  @include crop-marks;
+  aspect-ratio: 16 / 10;
+  margin: 8px;
+
+  @include down($bp-md) {
+    aspect-ratio: 2 / 1;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.svc__body {
+  display: grid;
+  gap: var(--sp-5);
+  padding-inline: 8px;
+
+  @include down($bp-md) {
+    gap: var(--sp-4);
+  }
+
+  @include up($bp-md) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.svc__summary {
+  font-size: var(--fs-lead);
+  color: var(--c-ink);
+}
+
+.svc__bullets {
+  font-weight: 550;
+  color: var(--c-ink);
+
+  @include down($bp-md) {
+    gap: var(--sp-1);
+  }
+}
+
+.svc__cta {
+  @include up($bp-md) {
+    grid-column: 1 / -1;
+  }
+}

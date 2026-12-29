@@ -1,0 +1,30 @@
+<section class="cta sec--blueprint on-dark">
+  <div class="cta__inner container--wide">
+    <div class="cta__copy">
+      <h2 class="cta__title">{{ content().title | localize }}</h2>
+      @if (content().text | localize) {
+        <p class="cta__text">{{ content().text | localize }}</p>
+      }
+      <div class="cta__actions">
+        @if (content().ctaHref) {
+          <ui-button [href]="content().ctaHref" size="lg" icon="arrow-right">{{ content().ctaLabel | localize }}</ui-button>
+        }
+        @if (content().secondaryHref && (content().secondaryLabel | localize)) {
+          <ui-button [href]="content().secondaryHref" variant="outline-light" size="lg">{{ content().secondaryLabel | localize }}</ui-button>
+        }
+      </div>
+    </div>
+    <svg class="cta__pixels" viewBox="0 0 360 260" aria-hidden="true">
+      @for (p of pixels; track $index) {
+        <rect
+          [attr.x]="p[0] - p[2] / 2"
+          [attr.y]="p[1] - p[2] / 2"
+          [attr.width]="p[2]"
+          [attr.height]="p[2]"
+          [attr.transform]="'rotate(45 ' + p[0] + ' ' + p[1] + ')'"
+          [attr.class]="'px px--' + p[3]"
+        />
+      }
+    </svg>
+  </div>
+</section>

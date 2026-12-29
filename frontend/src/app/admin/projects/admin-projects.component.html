@@ -1,0 +1,48 @@
+<header class="apr__head">
+  <div>
+    <h1>{{ t.projects.title | localize }}</h1>
+    <p class="apr__sub">{{ t.projects.subtitle | localize }}</p>
+  </div>
+  <a class="adm-btn adm-btn--crimson" [routerLink]="link('/admin/projects/new')">+ {{ t.projects.add | localize }}</a>
+</header>
+
+@if (loading()) {
+  <p class="apr__muted">{{ t.common.loading | localize }}</p>
+} @else if (!projects().length) {
+  <div class="adm-card apr__empty">
+    <p>{{ t.projects.empty | localize }}</p>
+    <a class="adm-btn adm-btn--crimson" [routerLink]="link('/admin/projects/new')">+ {{ t.projects.add | localize }}</a>
+  </div>
+} @else {
+  <ol class="apr__list">
+    @for (p of projects(); track p.id; let i = $index; let first = $first; let last = $last) {
+      <li class="adm-card apr__row" [class.is-hidden]="!p.isPublished">
+        <div class="apr__order">
+          <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="move(i, -1)" [disabled]="first || busy()" [attr.aria-label]="t.common.moveUp | localize">↑</button>
+          <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="move(i, 1)" [disabled]="last || busy()" [attr.aria-label]="t.common.moveDown | localize">↓</button>
+        </div>
+        <div class="apr__thumb">
+          @if (p.coverImage) {
+            <img [src]="p.coverImage | mediaUrl" alt="" loading="lazy" />
+          }
+        </div>
+        <div class="apr__info">
+          <a class="apr__title" [routerLink]="link('/admin/projects/' + p.id)">{{ p.title | localize }}</a>
+          <span class="apr__meta">{{ category(p) | localize }}@if (p.year) { — {{ p.year }}}</span>
+        </div>
+        <div class="apr__flags">
+          <button type="button" class="apr__flag" [class.is-on]="p.featured" (click)="toggle(p, 'featured')" [attr.aria-pressed]="p.featured">
+            ★ {{ t.projects.featured | localize }}
+          </button>
+          <button type="button" class="apr__flag" [class.is-on]="p.isPublished" (click)="toggle(p, 'isPublished')" [attr.aria-pressed]="p.isPublished">
+            {{ (p.isPublished ? t.projects.published : t.projects.hidden) | localize }}
+          </button>
+        </div>
+        <div class="apr__actions">
+          <a class="adm-btn adm-btn--ghost adm-btn--sm" [routerLink]="link('/admin/projects/' + p.id)">{{ t.projects.edit | localize }}</a>
+          <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" (click)="remove(p)">{{ t.common.delete | localize }}</button>
+        </div>
+      </li>
+    }
+  </ol>
+}

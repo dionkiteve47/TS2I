@@ -1,0 +1,356 @@
+.pe__loading {
+  color: var(--adm-muted);
+}
+
+.pe__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.pe__head-main {
+  min-width: 0;
+}
+.pe__back {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-crimson);
+
+  @media (pointer: coarse) {
+    display: inline-block;
+    padding-block: 0.8rem;
+    margin-block: -0.8rem;
+  }
+}
+.pe__head h1 {
+  font-size: 1.6rem;
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.pe__slug {
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+  color: var(--adm-muted);
+}
+
+.pe__block {
+  margin-bottom: 1.5rem;
+}
+.pe__block-body {
+  padding: 0 1.1rem 1.1rem;
+}
+
+// `minmax(0, 1fr)` (not the default `auto`) so a card can never be pushed wider
+// than the column by its own contents — the live preview lays out at desktop
+// width, and an `auto` track would size the whole page to it on a phone.
+.pe__sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.pe__sections-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+.pe__sections-title {
+  font-size: 1.05rem;
+}
+.pe__sections-hint {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--adm-muted);
+}
+.pe__empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--adm-muted);
+}
+
+.pe__section {
+  min-width: 0;
+}
+.pe__section.is-hidden {
+  opacity: 0.72;
+  border-style: dashed;
+}
+.pe__section.is-open {
+  border-color: var(--c-navy);
+}
+
+// Collapsed row. The row is the accordion toggle; reorder/overflow sit beside
+// it, outside the button, so tapping them cannot also expand the section.
+.pe__row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline-end: 0.5rem;
+  position: relative;
+}
+// Only the row whose menu is open is lifted, so it paints over the cards below
+// instead of every row stacking over its neighbour.
+.pe__row-wrap:has(.pe__menu) {
+  z-index: 5;
+}
+
+.pe__row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pe__chev {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--adm-muted);
+  transition: transform var(--dur) var(--ease);
+}
+// Logical rotation: the chevron points into the text, which flips in Arabic.
+[dir='rtl'] .pe__chev {
+  transform: rotate(180deg);
+}
+.is-open .pe__chev,
+[dir='rtl'] .is-open .pe__chev {
+  transform: rotate(90deg);
+}
+
+.pe__num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: #eef2f8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-navy);
+}
+
+.pe__row-text {
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.pe__row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--c-navy-900);
+}
+// The name itself may be long ("Grille « Pourquoi nous choisir »"); it stays on
+// one line so the badges beside it never wrap under the row's number.
+.pe__row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+// One line of the section's own copy, so a stack of same-type sections is
+// still tellable apart while collapsed.
+.pe__row-sub {
+  font-size: 0.78rem;
+  color: var(--adm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Unsaved marker — a dot, not a word: it must not push the title onto a second
+// line on a phone.
+.pe__dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-crimson);
+}
+
+.pe__row-ctl {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.pe__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--adm-muted);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #eef2f8;
+    color: var(--c-navy);
+  }
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+// Overflow menu: hide / discard / delete.
+.pe__menu-wrap {
+  position: relative;
+}
+.pe__menu {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: 150px;
+  padding: 0.25rem;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+.pe__menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--c-ink);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: #eef2f8;
+  }
+}
+.pe__menu-item--danger {
+  color: var(--c-crimson);
+
+  &:hover {
+    background: #fdeeef;
+  }
+}
+
+// Expanded body.
+.pe__section-body {
+  padding: 0 0.9rem 0.9rem;
+  border-block-start: 1px solid var(--adm-border);
+  padding-block-start: 0.9rem;
+  margin-block-start: 0.1rem;
+  border-end-start-radius: 14px;
+  border-end-end-radius: 14px;
+}
+
+.pe__fields {
+  margin-top: 0.75rem;
+}
+.pe__fields summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-navy);
+  padding: 0.4rem 0;
+}
+.pe__fields-body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-block-start: 1px solid var(--adm-border);
+}
+
+.pe__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+
+  // Phones: Save stays at the bottom of the screen while the section's fields scroll.
+  @media (max-width: 767px) {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid var(--adm-border);
+  }
+}
+
+.pe__add {
+  min-width: 0;
+  padding: 1.1rem;
+  border-style: dashed;
+}
+.pe__add h3 {
+  font-size: 1rem;
+  margin-bottom: 0.6rem;
+}
+.pe__add-hint {
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+  color: var(--adm-muted);
+}
+
+@media (max-width: 600px) {
+  .pe__head h1 {
+    font-size: 1.25rem;
+  }
+  .pe__sections-title {
+    font-size: 0.95rem;
+  }
+  .pe__row {
+    padding: 0.7rem 0.6rem;
+    gap: 0.45rem;
+  }
+  .pe__row-wrap {
+    padding-inline-end: 0.25rem;
+  }
+  // Narrow but full-height (44px) so the title and its summary line keep the
+  // width they need.
+  .pe__icon {
+    width: 32px;
+    height: 44px;
+  }
+  .pe__section-body {
+    padding-inline: 0.6rem;
+  }
+  .pe__block-body {
+    padding-inline: 0.75rem;
+  }
+  // Save spans the row: the primary action should never be a small target.
+  .pe__actions {
+    flex-wrap: wrap;
+  }
+  .pe__actions .adm-btn:first-child {
+    flex: 1;
+    justify-content: center;
+    padding-block: 0.6rem;
+  }
+}
+
+// Touch: the ↑ ↓ ⋯ row buttons get full-height targets (after the size rules above).
+@media (pointer: coarse) {
+  .pe__icon {
+    height: 44px;
+  }
+}

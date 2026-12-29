@@ -1,0 +1,39 @@
+<nav
+  class="dock"
+  [class.is-shown]="shown()"
+  [attr.aria-label]="t.label | localize"
+  [attr.inert]="shown() ? null : ''"
+>
+  @if (phoneHref(); as tel) {
+    <a class="dock__cell" [href]="tel">
+      <ui-icon name="phone" [size]="20" />
+      <span>{{ t.call | localize }}</span>
+    </a>
+  }
+  @if (whatsappHref(); as wa) {
+    <a class="dock__cell" [href]="wa" target="_blank" rel="noopener noreferrer">
+      <ui-icon name="whatsapp" [size]="20" />
+      <span>{{ t.whatsapp | localize }}</span>
+    </a>
+  }
+  @if (ctaLabel()) {
+    <a class="dock__cell dock__cell--cta" [href]="ctaLink()" (click)="goCta($event)">
+      <span>{{ ctaLabel() | localize }}</span>
+      <ui-icon class="dock__arrow" name="arrow-right" [size]="18" />
+    </a>
+  }
+</nav>
+
+@if (whatsappHref(); as wa) {
+  <a
+    class="wa"
+    [class.is-shown]="shown()"
+    [href]="wa"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="WhatsApp"
+    [attr.inert]="shown() ? null : ''"
+  >
+    <ui-icon name="whatsapp" [size]="28" />
+  </a>
+}

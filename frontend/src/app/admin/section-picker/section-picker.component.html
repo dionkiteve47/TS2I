@@ -1,0 +1,43 @@
+<div class="spk">
+  <div class="spk__tabs">
+    @for (tab of filterTabs; track tab.value) {
+      <button
+        type="button"
+        class="spk__tab"
+        [class.is-active]="group() === tab.value"
+        (click)="group.set(tab.value)"
+      >
+        {{ tab.label | localize }}
+      </button>
+    }
+  </div>
+
+  <div class="spk__grid">
+    @for (kind of items(); track kind.type) {
+      <button
+        type="button"
+        class="spk__card"
+        [class.is-selected]="selected() === kind.type"
+        (click)="choose(kind.type)"
+        (dblclick)="confirm()"
+      >
+        <span class="spk__wire" [innerHTML]="wireframe(kind)"></span>
+        <span class="spk__name">{{ kind.label | localize }}</span>
+        <span class="spk__desc">{{ kind.description | localize }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="spk__foot">
+    @if (selectedKind(); as kind) {
+      <p class="spk__chosen">
+        {{ t.picker.selected | localize }} <strong>{{ kind.label | localize }}</strong>
+      </p>
+    } @else {
+      <p class="spk__chosen spk__chosen--muted">{{ t.picker.hint | localize }}</p>
+    }
+    <button type="button" class="adm-btn adm-btn--crimson" [disabled]="!selected()" (click)="confirm()">
+      {{ t.picker.add | localize }}
+    </button>
+  </div>
+</div>

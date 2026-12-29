@@ -1,0 +1,116 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# TS2I — local stack (Docker Desktop project "ts2i").
+#
+#   docker compose up -d --build                    # db + api + site + tunnel
+#   docker logs ts2i-tunnel 2>&1 | grep trycloudflare   # → public demo URL
+#   docker compose down                             # stop (add -v to wipe the DB)
+#
+# Same architecture as BIS and ImagineLab: the browser only ever talks to the
+# Angular SSR server, which reverse-proxies /api and /uploads to NestJS — one
+# origin, no CORS — and the Cloudflare quick tunnel exposes that one origin.
+# Ports are chosen not to collide with BIS (3300/4500/5432) or ImagineLab
+# (3100/4300/5533). See docs/LOCAL-STACK.md.
+# ─────────────────────────────────────────────────────────────────────────────
+name: ts2i
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ts2i-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ts2i
+      POSTGRES_PASSWORD: ts2i_dev_password
+      POSTGRES_DB: ts2i
+    ports:
+      # Loopback only — lets `npm run start:dev` / Prisma CLI on the host reach it.
+      - "127.0.0.1:5544:5432"
+    volumes:
+      - ts2i_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ts2i -d ts2i"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # NestJS API. Applies migrations + seeds a fresh DB on boot (docker-entrypoint.sh).
+  backend:
+    build:
+      context: ./backend
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    container_name: ts2i-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3700
+      DATABASE_URL: "postgresql://ts2i:ts2i_dev_password@postgres:5432/ts2i?schema=public"
+      # The API is reached same-origin through the SSR proxy, so CORS is
+      # effectively unused; these origins only cover direct host access.
+      CORS_ORIGIN: "http://localhost:4700,http://localhost:4200"
+      PUBLIC_API_URL: "http://localhost:3700"
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-ts2i-3b8e1f6a9c2d4e7f0a5b8c1d3e6f9a2b4c7d0e3f}
+      JWT_EXPIRES_IN: "7d"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ts2i.tn}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe!2026}
+      ADMIN_NAME: "Administrateur TS2I"
+      MAIL_FROM: "TS2I <contact@ts2i.tn>"
+      MAIL_TO: "contact@ts2i.tn"
+      UPLOAD_DIR: "uploads"
+      MAX_UPLOAD_MB: "10"
+    ports:
+      - "127.0.0.1:3700:3700"
+    volumes:
+      - ts2i_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3700/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+
+  # Angular 21 SSR site. Serves the public pages + admin, and reverse-proxies
+  # /api + /uploads to the backend so the whole site is one origin.
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    container_name: ts2i-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4700
+      API_URL: "http://backend:3700"
+      # `*.` suffix wildcards are supported, so any quick-tunnel subdomain passes.
+      ALLOWED_HOSTS: "localhost,127.0.0.1,*.trycloudflare.com"
+    ports:
+      - "127.0.0.1:4700:4700"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4700/fr >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Cloudflare QUICK tunnel (no account needed) → a random https URL per run:
+  #   docker logs ts2i-tunnel 2>&1 | grep trycloudflare
+  # For a stable domain, switch to a named tunnel — docs/LOCAL-STACK.md.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: ts2i-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --protocol http2 --url http://frontend:4700
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+volumes:
+  ts2i_pgdata:
+  ts2i_uploads:

@@ -1,0 +1,83 @@
+<footer class="ftr on-dark">
+  <div class="ftr__inner container--wide">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <a class="ftr__lockup" [routerLink]="lang.link('/')">
+          <ui-brand-mark class="ftr__mark" tone="dark" />
+          <span class="ftr__name">{{ identity()?.shortName || 'TS2I' }}</span>
+        </a>
+        <p class="ftr__about">{{ footer()?.about | localize }}</p>
+        @if (socials().length) {
+          <ul class="ftr__social">
+            @for (s of socials(); track s.key) {
+              <li>
+                <a [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.key">
+                  <ui-icon [name]="s.key" [size]="20" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <nav class="ftr__col" [attr.aria-label]="t.pages | localize">
+        <h2 class="ftr__h">{{ t.pages | localize }}</h2>
+        <ul class="ftr__list">
+          @for (item of nav(); track item.path) {
+            <li><a [routerLink]="lang.link(item.path)">{{ item.label | localize }}</a></li>
+          }
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <h2 class="ftr__h">{{ t.contact | localize }}</h2>
+        <ul class="ftr__list ftr__list--contact">
+          @if (contact()?.address) {
+            <li><ui-icon name="map-pin" [size]="18" /><span>{{ contact()?.address | localize }}</span></li>
+          }
+          @for (p of phones(); track p.href) {
+            <li class="is-link"><ui-icon name="phone" [size]="18" /><a [href]="p.href" dir="ltr">{{ p.label }}</a></li>
+          }
+          @for (e of contact()?.emails ?? []; track e) {
+            <li class="is-link"><ui-icon name="mail" [size]="18" /><a [href]="'mailto:' + e">{{ e }}</a></li>
+          }
+          @if (contact()?.hours) {
+            <li><ui-icon name="clock" [size]="18" /><span>{{ contact()?.hours | localize }}</span></li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Title block: the drawing's cartouche, filled with the company's real particulars. -->
+    <dl class="cartouche">
+      <div class="cartouche__cell cartouche__cell--wide">
+        <dt>{{ t.company | localize }}</dt>
+        <dd>{{ identity()?.legalName || identity()?.name }}</dd>
+      </div>
+      <div class="cartouche__cell cartouche__cell--extra">
+        <dt>{{ t.site | localize }}</dt>
+        <dd>{{ contact()?.address | localize }}</dd>
+      </div>
+      <div class="cartouche__cell cartouche__cell--wide cartouche__cell--extra">
+        <dt>{{ t.trades | localize }}</dt>
+        <dd>{{ identity()?.tagline | localize }}</dd>
+      </div>
+      <div class="cartouche__cell">
+        <dt>{{ t.language | localize }}</dt>
+        <!-- One language switched on: the title block still states it, as text. -->
+        <dd>
+          @if (lang.multilingual()) {
+            <app-language-switcher />
+          } @else {
+            <span [attr.lang]="lang.current()">{{ languageNames[lang.current()] }}</span>
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <div class="ftr__legal">
+      <span>{{ copyright() }}</span>
+      <a [routerLink]="lang.link('/admin')" class="ftr__admin">{{ t.admin | localize }}</a>
+    </div>
+  </div>
+</footer>

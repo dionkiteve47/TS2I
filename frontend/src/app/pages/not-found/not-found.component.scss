@@ -1,0 +1,70 @@
+@use 'mixins' as *;
+
+.nf {
+  @include blueprint-ground;
+  min-height: 80vh;
+  display: grid;
+  align-items: center;
+  padding-block: calc(var(--header-h) + 3rem) 4rem;
+}
+
+.nf__inner {
+  display: grid;
+  gap: var(--sp-7);
+  align-items: center;
+
+  @include up($bp-lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.nf__fig {
+  width: 100%;
+  max-width: 460px;
+}
+
+.nf__plate {
+  fill: rgba(108, 196, 239, 0.12);
+  stroke: var(--c-cyan-hi);
+  stroke-width: 1.5;
+}
+
+.nf__ghost {
+  fill: none;
+  stroke: var(--c-cyan-hi);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+  opacity: 0.6;
+}
+
+.nf__dim {
+  fill: none;
+  stroke: var(--c-white);
+  stroke-width: 1;
+}
+
+.nf__code {
+  fill: var(--c-white);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.nf__title {
+  @include display(var(--wdth-display), 800);
+  font-size: var(--fs-h1);
+  max-width: 16ch;
+}
+
+.nf__text {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-lead);
+  color: var(--text-on-dark-muted);
+}
+
+.nf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}

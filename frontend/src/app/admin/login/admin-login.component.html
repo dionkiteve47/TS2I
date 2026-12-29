@@ -1,0 +1,35 @@
+<div class="admin-root login">
+  <!-- Language switcher here too: the topbar one only exists once signed in. -->
+  <div class="login__langs" role="group" [attr.aria-label]="t.nav.interfaceLanguage | localize">
+    @for (l of locales; track l) {
+      <button
+        type="button"
+        class="login__lang"
+        [class.is-active]="lang.current() === l"
+        [attr.aria-pressed]="lang.current() === l"
+        [attr.lang]="l"
+        (click)="switchLanguage(l)"
+      >{{ langLabels[l] }}</button>
+    }
+  </div>
+
+  <form class="login__card adm-card" (ngSubmit)="submit()">
+    <ui-brand-mark class="login__logo" />
+    <h1 class="login__title">{{ t.login.title | localize }}</h1>
+    <p class="login__sub">{{ t.login.subtitle | localize }}</p>
+
+    <label class="adm-label">{{ t.login.email | localize }}</label>
+    <input class="adm-input" type="email" name="email" [(ngModel)]="email" autocomplete="username" required />
+
+    <label class="adm-label">{{ t.login.password | localize }}</label>
+    <input class="adm-input" type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required />
+
+    @if (error()) {
+      <p class="login__err">{{ t.login.invalid | localize }}</p>
+    }
+
+    <button class="adm-btn login__btn" type="submit" [disabled]="loading()">
+      {{ (loading() ? t.login.signingIn : t.login.signIn) | localize }}
+    </button>
+  </form>
+</div>

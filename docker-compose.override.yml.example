@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# LOCAL-ONLY build override (Docker Compose auto-merges this file).
+#
+# Routes the backend/frontend image builds through a host-side Verdaccio npm
+# proxy (http://host.docker.internal:4873) instead of hitting registry.npmjs.org
+# directly. This works around packet corruption on this machine's WSL2 + Realtek
+# NIC receive path, which makes direct in-container HTTPS registry downloads fail
+# with ERR_SSL_CIPHER_OPERATION_FAILED / TLS "bad record MAC". The container → host
+# hop is the clean internal vSwitch path; host → npmjs uses the host's resilient
+# TCP stack. (Same mechanism as C:\Projects\ImagineLab.)
+#
+# Requires Verdaccio running on the host at :4873. Delete this file to build
+# straight from the public registry on a machine with a healthy network.
+# ─────────────────────────────────────────────────────────────────────────────
+services:
+  backend:
+    build:
+      args:
+        NPM_REGISTRY: "http://host.docker.internal:4873/"
+      extra_hosts:
+        - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      args:
+        NPM_REGISTRY: "http://host.docker.internal:4873/"
+      extra_hosts:
+        - "host.docker.internal:host-gateway"

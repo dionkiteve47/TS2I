@@ -1,0 +1,65 @@
+.am__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.am__head h1 {
+  font-size: 1.6rem;
+}
+.am__sub {
+  color: var(--adm-muted);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.am__upload {
+  cursor: pointer;
+}
+.am__loading {
+  color: var(--adm-muted);
+}
+.am__empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--adm-muted);
+}
+
+.am__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.am__item {
+  overflow: hidden;
+}
+.am__thumb {
+  aspect-ratio: 4 / 3;
+  background: #eef1f6;
+  display: grid;
+  place-items: center;
+}
+.am__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.am__file {
+  font-size: 0.8rem;
+  color: var(--adm-muted);
+}
+.am__meta {
+  padding: 0.7rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.am__path {
+  font-size: 0.72rem;
+  color: var(--adm-muted);
+  word-break: break-all;
+}
+.am__actions {
+  display: flex;
+  gap: 0.35rem;
+}

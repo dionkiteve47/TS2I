@@ -1,0 +1,30 @@
+:host {
+  --mark-navy: var(--c-logo-navy);
+  --mark-cyan: var(--c-logo-cyan);
+  --mark-mid: var(--c-logo-steel);
+  display: inline-block;
+  line-height: 0;
+}
+
+:host(.is-dark) {
+  --mark-navy: #e9edff;
+  --mark-mid: #8fb8f0;
+}
+
+.mark {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mark__navy {
+  fill: var(--mark-navy);
+}
+
+.mark__cyan {
+  fill: var(--mark-cyan);
+}
+
+.mark__mid {
+  fill: var(--mark-mid);
+}

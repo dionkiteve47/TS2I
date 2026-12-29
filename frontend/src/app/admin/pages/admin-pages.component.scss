@@ -1,0 +1,56 @@
+.ap__head {
+  margin-bottom: 1.5rem;
+}
+.ap__head h1 {
+  font-size: 1.6rem;
+}
+.ap__sub {
+  color: var(--adm-muted);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.ap__loading {
+  color: var(--adm-muted);
+}
+
+.ap__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.ap__card {
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.ap__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.ap__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ap__title {
+  font-size: 1.05rem;
+}
+.ap__slug {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--adm-muted);
+}
+.ap__meta {
+  font-size: 0.82rem;
+  color: var(--adm-muted);
+}
+.ap__edit {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-crimson);
+}

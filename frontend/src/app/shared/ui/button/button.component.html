@@ -1,0 +1,29 @@
+@switch (kind()) {
+  @case ('internal') {
+    <a [routerLink]="internalLink()" [class]="classes()">
+      <ng-container [ngTemplateOutlet]="body" />
+    </a>
+  }
+  @case ('external') {
+    <a [href]="href()" target="_blank" rel="noopener noreferrer" [class]="classes()">
+      <ng-container [ngTemplateOutlet]="body" />
+    </a>
+  }
+  @case ('anchor') {
+    <a [href]="anchorLink()" [class]="classes()" (click)="onAnchorClick($event)">
+      <ng-container [ngTemplateOutlet]="body" />
+    </a>
+  }
+  @default {
+    <button [type]="type()" [class]="classes()" [disabled]="disabled()">
+      <ng-container [ngTemplateOutlet]="body" />
+    </button>
+  }
+}
+
+<ng-template #body>
+  <span class="btn__label"><ng-content /></span>
+  @if (icon()) {
+    <ui-icon [name]="icon()!" [size]="18" class="btn__icon" />
+  }
+</ng-template>

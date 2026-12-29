@@ -1,0 +1,110 @@
+// TS2I — Technique Solution et Innovation Industriel — data model
+// All human-facing text is a LocalizedString JSON: { fr, en, ar }. See docs/CONTENT-MODEL.md.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// CMS administrator (single admin for now; role leaves room for more later).
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// A public page. Content is composed of ordered Sections.
+model Page {
+  id        String    @id @default(cuid())
+  slug      String    @unique // home | solutions | laser | realisations | a-propos | contact
+  title     Json // LocalizedString
+  seo       Json // { title: L, description: L, ogImage?: string }
+  status    String    @default("PUBLISHED") // DRAFT | PUBLISHED
+  order     Int       @default(0)
+  sections  Section[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// A content block on a page. `content` shape depends on `type` (see docs/CONTENT-MODEL.md).
+model Section {
+  id        String   @id @default(cuid())
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  pageId    String
+  type      String // hero | serviceSelector | processChain | materialsTable | projectsShowcase | ...
+  order     Int      @default(0)
+  isVisible Boolean  @default(true)
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, order])
+}
+
+/// A réalisation (case study) — the portfolio. Listed by the `projectsShowcase`
+/// section and rendered at /:lang/realisations/:slug. Text fields are LocalizedString.
+model Project {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       Json // LocalizedString
+  category    String // machine | automation | maintenance | laser
+  sector      Json     @default("{}") // LocalizedString — client's industry
+  client      String   @default("") // optional, often confidential → empty
+  year        Int?
+  summary     Json     @default("{}") // LocalizedString — one or two sentences, used on cards
+  challenge   Json     @default("{}") // LocalizedString — the client's problem / cahier des charges
+  solution    Json     @default("{}") // LocalizedString — what TS2I built
+  specs       Json     @default("[]") // [{ label: L, value: L }] — the technical title block
+  coverImage  String   @default("")
+  gallery     Json     @default("[]") // [{ image: string, caption: L }]
+  featured    Boolean  @default(false)
+  isPublished Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, order])
+}
+
+/// Uploaded media (images/videos). Files live on disk under UPLOAD_DIR, served at /uploads.
+model MediaAsset {
+  id        String   @id @default(cuid())
+  filename  String
+  path      String // public path, e.g. /uploads/xxxx.jpg
+  alt       Json     @default("{}") // LocalizedString
+  mime      String
+  size      Int
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+}
+
+/// Global site configuration, one row per key (identity, navigation, contact, social, footer, localization).
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Form submissions: `contact` (general) and `quote` (demande de devis).
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  kind      String // contact | quote
+  data      Json
+  locale    String   @default("fr")
+  status    String   @default("NEW") // NEW | READ | ARCHIVED
+  createdAt DateTime @default(now())
+
+  @@index([kind, status])
+}

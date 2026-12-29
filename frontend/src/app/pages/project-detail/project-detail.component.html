@@ -1,0 +1,100 @@
+@if (project(); as p) {
+  <article class="pd">
+    <header class="pd__head sec--blueprint on-dark">
+      <div class="container--wide">
+        <nav class="pd__crumbs" [attr.aria-label]="t.crumbs | localize">
+          <a [routerLink]="lang.link('/')">{{ t.home | localize }}</a>
+          <span aria-hidden="true">/</span>
+          <a [routerLink]="lang.link('/realisations')">{{ t.projects | localize }}</a>
+        </nav>
+        <div class="pd__tags">
+          <span>{{ category() | localize }}</span>
+          @if (p.year) {
+            <span>{{ p.year }}</span>
+          }
+        </div>
+        <h1 class="pd__title">{{ p.title | localize }}</h1>
+        <p class="pd__lead">{{ p.summary | localize }}</p>
+      </div>
+    </header>
+
+    @if (p.coverImage) {
+      <div class="pd__cover">
+        <img [src]="p.coverImage | mediaUrl" [attr.srcset]="p.coverImage | srcset" sizes="(min-width: 1400px) 1400px, 100vw" alt="" fetchpriority="high" />
+      </div>
+    }
+
+    <div class="pd__body container--wide">
+      <div class="pd__story">
+        @if (p.challenge | localize) {
+          <section>
+            <h2>{{ t.need | localize }}</h2>
+            <p>{{ p.challenge | localize }}</p>
+          </section>
+        }
+        @if (p.solution | localize) {
+          <section>
+            <h2>{{ t.solution | localize }}</h2>
+            <p>{{ p.solution | localize }}</p>
+          </section>
+        }
+      </div>
+
+      <aside class="pd__aside">
+        <h2 class="pd__sheet-title">{{ t.sheet | localize }}</h2>
+        <dl class="pd__sheet">
+          <div><dt>{{ t.trade | localize }}</dt><dd>{{ category() | localize }}</dd></div>
+          @if (p.sector | localize) {
+            <div><dt>{{ t.sector | localize }}</dt><dd>{{ p.sector | localize }}</dd></div>
+          }
+          @if (p.client) {
+            <div><dt>{{ t.client | localize }}</dt><dd>{{ p.client }}</dd></div>
+          }
+          @if (p.year) {
+            <div><dt>{{ t.year | localize }}</dt><dd>{{ p.year }}</dd></div>
+          }
+          @for (s of p.specs; track $index) {
+            <div><dt>{{ s.label | localize }}</dt><dd>{{ s.value | localize }}</dd></div>
+          }
+        </dl>
+        <div class="pd__ask">
+          <p>{{ t.similar | localize }}</p>
+          <ui-button [href]="'/contact#devis'" [block]="true" icon="arrow-right">{{ t.quote | localize }}</ui-button>
+        </div>
+      </aside>
+    </div>
+
+    @if (gallery().length) {
+      <section class="pd__gallery container--wide" [attr.aria-label]="t.photos | localize">
+        @for (g of gallery(); track $index) {
+          <figure>
+            <img [src]="g.image | mediaUrl" [attr.srcset]="g.image | srcset" sizes="(min-width: 768px) 50vw, 100vw" [alt]="g.caption | localize" loading="lazy" />
+            @if (g.caption | localize) {
+              <figcaption>{{ g.caption | localize }}</figcaption>
+            }
+          </figure>
+        }
+      </section>
+    }
+
+    @if (p.next; as n) {
+      <a class="pd__next sec--blueprint on-dark" [routerLink]="lang.link('/realisations/' + n.slug)">
+        <div class="pd__next-inner container--wide">
+          <div>
+            <span class="pd__next-label">{{ t.next | localize }}</span>
+            <span class="pd__next-title">{{ n.title | localize }}</span>
+            <span class="pd__next-cat">{{ nextCategory(n.category) | localize }}</span>
+          </div>
+          @if (n.coverImage) {
+            <img [src]="n.coverImage | mediaUrl" [attr.srcset]="n.coverImage | srcset" sizes="220px" alt="" loading="lazy" />
+          }
+          <ui-icon class="pd__next-arrow" name="arrow-right" [size]="36" />
+        </div>
+      </a>
+    }
+  </article>
+} @else if (state().status === 'missing') {
+  <app-not-found />
+} @else {
+  <div class="page-loading"><span class="spinner"></span></div>
+}
